@@ -181,6 +181,10 @@ public:
                    size_ * sizeof(T), 
                    cudaMemcpyHostToDevice);
     }
+
+    void to_device(std::span<const T> src) {
+        to_device(src.data(), src.size());
+    }
     
     // 下载到 vector
     std::vector<T> to_host() const {

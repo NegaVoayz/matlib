@@ -43,6 +43,18 @@ public:
         return *this;
     }
     
+    void save(std::ofstream& f) const {
+        std::vector<T> buff = data_.to_host();
+        f.write(reinterpret_cast<const char*>(buff.data()), size_ * sizeof(T));
+    }
+
+    void load(std::ifstream& f) {
+        std::vector<T> buff;
+        buff.resize(size_);
+        f.read(reinterpret_cast<char*>(buff.data()), size_ * sizeof(T));
+        data_.to_device(buff);
+    }
+
     Matrix() : Base(), data_() {}
     
     Matrix(const std::initializer_list<std::size_t>& dim) : Base(dim), data_(size_) {}
