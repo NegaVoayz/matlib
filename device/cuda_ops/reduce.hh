@@ -7,7 +7,7 @@
 namespace matlib::device::internal{
 
 template<MatrixType MatA, MatrixType MatB, typename ReduceOp, typename BinaryOp>
-void reduce_to(MatA&& A, const MatB&& B, const ReduceOp& reduce_op, const BinaryOp& binary_op) {
+void reduce_to(MatA&& A, const MatB& B, const ReduceOp& reduce_op, const BinaryOp& binary_op) {
     using T = std::common_type_t<
         typename std::remove_cvref_t<MatA>::value_type,
         typename std::remove_cvref_t<MatB>::value_type
@@ -24,7 +24,7 @@ void reduce_to(MatA&& A, const MatB&& B, const ReduceOp& reduce_op, const Binary
 }
 
 template<MatrixType MatA, MatrixType MatB, typename ReduceOp, typename BinaryOp>
-auto reduce(const MatA&& A, const MatB&& B, const ReduceOp& reduce_op, const BinaryOp& binary_op) {
+auto reduce(const MatA& A, const MatB& B, const ReduceOp& reduce_op, const BinaryOp& binary_op) {
     using T = std::common_type_t<
         typename std::remove_cvref_t<MatA>::value_type,
         typename std::remove_cvref_t<MatB>::value_type
