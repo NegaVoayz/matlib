@@ -9,3 +9,4 @@
 #endif
 
 #include "host/core.hh"
+#include "extra_functors.hh"
