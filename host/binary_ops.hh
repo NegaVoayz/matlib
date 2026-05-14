@@ -12,7 +12,7 @@ auto Map(MatA&& A, MatB&& B, Func f) {
     if(A.size() > B.size()) {
         Matrix<T> ret(std::forward<MatA>(A));
         auto it = B.cbegin();
-        for(auto& elem : ret.data()) {
+        for(auto& elem : ret.span()) {
             if(it == B.cend()) it.restart();
             elem = f(elem, *it);
         }
@@ -21,7 +21,7 @@ auto Map(MatA&& A, MatB&& B, Func f) {
     if(B.size() > A.size()) {
         Matrix<T> ret(std::forward<MatB>(B));
         auto it = A.cbegin();
-        for(auto& elem : ret.data()) {
+        for(auto& elem : ret.span()) {
             if(it == A.cend()) it.restart();
             elem = f(*it, elem);
         }
@@ -32,14 +32,14 @@ auto Map(MatA&& A, MatB&& B, Func f) {
     if constexpr (TempMatrix<MatA>) {
         Matrix<T> ret(std::forward<MatA>(A));
         auto it = B.cbegin();
-        for(auto& elem : ret.data()) {;
+        for(auto& elem : ret.span()) {
             elem = f(elem, *it);
         }
         return ret;
     } else {
         Matrix<T> ret(std::forward<MatB>(B));
         auto it = A.cbegin();
-        for(auto& elem : ret.data()) {
+        for(auto& elem : ret.span()) {
             elem = f(*it, elem);
         }
         return ret;
@@ -60,7 +60,7 @@ template<MatrixType MatB>
 auto operator+(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
-    for(auto& elem : ret.data()) elem = a + elem;
+    for(auto& elem : ret.span()) elem = a + elem;
     return ret;
 }
 
@@ -68,7 +68,7 @@ template<MatrixType MatB>
 auto operator*(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
-    for(auto& elem : ret.data()) elem = a * elem;
+    for(auto& elem : ret.span()) elem = a * elem;
     return ret;
 }
 
@@ -76,7 +76,7 @@ template<MatrixType MatB>
 auto operator/(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
-    for(auto& elem : ret.data()) elem = a / elem;
+    for(auto& elem : ret.span()) elem = a / elem;
     return ret;
 }
 
@@ -84,15 +84,7 @@ template<MatrixType MatB>
 auto operator-(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
-    for(auto& elem : ret.data()) elem = a - elem;
-    return ret;
-}
-
-template<MatrixType MatB>
-auto operator-(MatB&& B) {
-    using T = typename std::remove_cvref_t<MatB>::value_type;
-    Matrix<T> ret(std::forward<MatB>(B));
-    for(auto& elem : ret.data()) elem = -elem;
+    for(auto& elem : ret.span()) elem = a - elem;
     return ret;
 }
 
@@ -139,9 +131,9 @@ Matrix<T> MatrixBase<Derived,T>::operator*(const MatrixBase<DerivedOther, T>& ot
     std::size_t offsetB = 0;
     std::size_t offsetC = 0;
 
-    const T* A_ptr = data().data();
-    const T* B_ptr = other.data().data();
-    T* C_ptr = C.data().data();
+    const T* A_ptr = data();
+    const T* B_ptr = other.data();
+    T* C_ptr = C.data();
 
     // 4. Core Multi-Dimensional Batch Loop
     while (offsetC != sizeC) {

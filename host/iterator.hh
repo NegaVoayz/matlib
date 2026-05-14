@@ -40,7 +40,7 @@ public:
 
     // Reuse the same object and vector allocation
     void restart() {
-        ptr_ = parent_->data().data();
+        ptr_ = parent_->data();
         count_ = 0;
         if (!coords_.empty()) {
             std::fill(coords_.begin(), coords_.end(), 0);

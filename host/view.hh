@@ -15,15 +15,15 @@ private:
     std::span<T> data_;
     
     template<typename Derived>
-    MatrixView(MatrixBase<Derived,T>& origin) : Base(origin), data_(origin.data().begin(), origin.data().end()) {}
+    MatrixView(MatrixBase<Derived,T>& origin) : Base(origin), data_(origin.span().begin(), origin.span().end()) {}
 
     template<typename Derived>
     MatrixView(MatrixBase<Derived,T>& origin, const Shape& dim, const Shape& stride, const std::size_t size, const bool is_contiguous) 
-        : Base(dim, stride, size, is_contiguous), data_(origin.data().begin(), origin.data().end()) {}
+        : Base(dim, stride, size, is_contiguous), data_(origin.span().begin(), origin.span().end()) {}
 
     template<typename Derived>
     MatrixView(MatrixBase<Derived,T>& origin, Shape&& dim, Shape&& stride, const std::size_t size, const bool is_contiguous) 
-        : Base(std::move(dim), std::move(stride), size, is_contiguous), data_(origin.data()) {}
+        : Base(std::move(dim), std::move(stride), size, is_contiguous), data_(origin.span()) {}
 
     MatrixView(const Shape& dim, const Shape& stride, 
                const std::size_t size, const bool is_contiguous, std::span<T> data) 
@@ -62,15 +62,15 @@ private:
     std::span<const T> data_;
     
     template<typename Derived>
-    MatrixViewConst(const MatrixBase<Derived,T>& origin) : Base(origin), data_(origin.data().cbegin(), origin.data().cend()) {}
+    MatrixViewConst(const MatrixBase<Derived,T>& origin) : Base(origin), data_(origin.span().begin(), origin.span().end()) {}
 
     template<typename Derived>
     MatrixViewConst(const MatrixBase<Derived,T>& origin, const Shape& dim, const Shape& stride, const std::size_t size, const bool is_contiguous) 
-        : Base(dim, stride, size, is_contiguous), data_(origin.data().cbegin(), origin.data().cend()) {}
+        : Base(dim, stride, size, is_contiguous), data_(origin.span().begin(), origin.span().end()) {}
 
     template<typename Derived>
     MatrixViewConst(const MatrixBase<Derived,T>& origin, Shape&& dim, Shape&& stride, const std::size_t size, const bool is_contiguous) 
-        : Base(std::move(dim), std::move(stride), size, is_contiguous), data_(origin.data().cbegin(), origin.data().cend()) {}
+        : Base(std::move(dim), std::move(stride), size, is_contiguous), data_(origin.span().begin(), origin.span().end()) {}
 
     MatrixViewConst(const Shape& dim, const Shape& stride, 
                const std::size_t size, const bool is_contiguous, std::span<const T> data) 

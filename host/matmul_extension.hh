@@ -35,9 +35,9 @@ Matrix<T> MatMul_AtB(const MatrixBase<DerivedA, T>& A, const MatrixBase<DerivedB
     std::size_t offsetB = 0;
     std::size_t offsetC = 0;
 
-    const T* A_ptr = A.data().data();
-    const T* B_ptr = B.data().data();
-    T* C_ptr = C.data().data();
+    const T* A_ptr = A.data();
+    const T* B_ptr = B.data();
+    T* C_ptr = C.data();
 
     while (offsetC != sizeC) {
         if(offsetA == sizeA) offsetA = 0;
@@ -99,9 +99,9 @@ Matrix<T> MatMul_ABt(const MatrixBase<DerivedA, T>& A, const MatrixBase<DerivedB
     std::size_t offsetB = 0;
     std::size_t offsetC = 0;
     
-    const T* A_ptr = A.data().data();
-    const T* B_ptr = B.data().data();
-    T* C_ptr = C.data().data();
+    const T* A_ptr = A.data();
+    const T* B_ptr = B.data();
+    T* C_ptr = C.data();
 
     while (offsetC != sizeC) {
         if(offsetA == sizeA) offsetA = 0;
@@ -160,9 +160,9 @@ Matrix<T> DotProduct(const MatrixBase<DerivedA, T>& A, const MatrixBase<DerivedB
     std::size_t offsetB = 0;
     std::size_t offsetC = 0;
 
-    const T* A_ptr = A.data().data();
-    const T* B_ptr = B.data().data();
-    T* C_ptr = C.data().data();
+    const T* A_ptr = A.data();
+    const T* B_ptr = B.data();
+    T* C_ptr = C.data();
 
     while (offsetC != sizeC) {
         if(offsetB == sizeB) offsetB = 0;
@@ -213,8 +213,8 @@ Matrix<T> im2col(const MatrixBase<Derived, T>& Img, const Shape& KernelShape) {
     const std::size_t num_batches = Img.size() / full_img_stride;
 
     for (std::size_t b = 0; b < num_batches; ++b) {
-        const T* img_ptr = Img.data().data() + (b * full_img_stride);
-        T* res_ptr = res.data().data() + (b * (k_total * spatial_out));
+        const T* img_ptr = Img.data() + (b * full_img_stride);
+        T* res_ptr = res.data() + (b * (k_total * spatial_out));
 
         for (std::size_t y = 0; y < h_out; ++y) {
             for (std::size_t x = 0; x < w_out; ++x) {
@@ -272,8 +272,8 @@ Matrix<T> col2im(const MatrixBase<Derived, T>& Col, const Shape& KernelShape, co
     const std::size_t num_batches = Col.size() / (k_total * spatial_out);
 
     for (std::size_t b = 0; b < num_batches; ++b) {
-        const T* col_ptr = Col.data().data() + (b * (k_total * spatial_out));
-        T* img_ptr = res.data().data() + (b * full_img_stride);
+        const T* col_ptr = Col.data() + (b * (k_total * spatial_out));
+        T* img_ptr = res.data() + (b * full_img_stride);
 
         for (std::size_t y = 0; y < h_out; ++y) {
             for (std::size_t x = 0; x < w_out; ++x) {

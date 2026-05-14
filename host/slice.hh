@@ -93,7 +93,7 @@ MatrixView<T> MatrixBase<Derived,T>::operator()(Args... args) {
     process_args(std::index_sequence_for<Args...>{}, std::forward<Args>(args)...);
 
     // 3. Create the view pointing to the sub-memory
-    auto base_ptr = this->data().data();
+    auto base_ptr = this->data();
     std::span<T> sub_span(base_ptr + offset, this->size() - offset);
 
     return MatrixView<T>(
