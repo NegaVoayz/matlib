@@ -2,6 +2,8 @@
 #include "fwd.hh"
 #include "matrix_base.hh"
 #include "cuda_ops/matmul.hh"
+#include "cuda_ops/group.hh"
+#include "binary_ops.hh"
 
 namespace matlib::device {
 
@@ -21,9 +23,10 @@ Matrix<T> MatMul_ABt(const MatrixBase<DerivedA, T>& A, const MatrixBase<DerivedB
     return internal::matmul_generic(A, B, CUBLAS_OP_N, CUBLAS_OP_T);
 }
 
-template<typename DerivedA, typename DerivedB, typename T>
-Matrix<T> DotProduct(const MatrixBase<DerivedA, T>& A, const MatrixBase<DerivedB, T>& B) {
-    return MatMul_AtB(A.unsqueeze(1), B.unsqueeze(1)).flatten(2);
+template<MatrixType MatA, MatrixType MatB>
+auto DotProduct(MatA&& A, MatB&& B) {
+    auto temp = Hadamard(std::forward<MatA>(A), std::forward<MatB>(B));
+    return internal::group_reduce(temp, 1, kernels::AddReduceOp());
 }
 
 template<typename DerivedImg, typename DerivedKer, typename T>
