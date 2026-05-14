@@ -429,84 +429,61 @@ public:
     template<MatrixType MatA, MatrixType MatB>
     friend auto Hadamard(MatA&& A, MatB&& B);
 
-    Matrix<T> operator*(const T& c) const& {
-        if (is_contiguous_) {
-            Matrix<T> result(dim_);
-            for(std::size_t i=0;i<size_;++i)
-                result.data()[i] = data()[i] * c;
-            return result;
-        }
+    template<typename Op>
+    Matrix<T> scalarOperator(const T& c, const Op& op) const& {
         Matrix<T> result(derived());
-        for(std::size_t i=0;i<size_;++i)
-            result.data()[i] *= c;
+        for(auto& elem : result.span())
+            elem = op(elem, c);
         return result;
     }
 
-    Derived operator*(const T& c) && {
-        Derived result(std::move(derived()));
-        if (is_contiguous_) {
-            for(std::size_t i=0;i<size_;++i)
-                result.data()[i] *= c;
-        } else {
-            for(auto& elem : *this)
-                elem *= c;
-        }
+    template<typename Op>
+    Matrix<T> scalarOperator(const T& c, const Op& op) && {
+        Matrix<T> result(std::move(derived()));
+        for(auto& elem : result.span())
+            elem = op(elem, c);
         return result;
     }
 
-    Matrix<T> operator-(const T& c) const& {
-        if (is_contiguous_) {
-            Matrix<T> result(dim_);
-            for(std::size_t i=0;i<size_;++i)
-                result.data()[i] = data()[i] - c;
-            return result;
-        }
-        Matrix<T> result(derived());
-        for(std::size_t i=0;i<size_;++i)
-            result.data()[i] -= c;
-        return result;
+    Matrix<T> operator+(const T& c) {
+        return scalarOperator(c, functors::AddOp());
+    }
+    
+    Matrix<T> operator-(const T& c) {
+        return scalarOperator(c, functors::SubOp());
     }
 
-    Derived operator-(const T& c) && {
-        Derived result(std::move(derived()));
-        if (is_contiguous_) {
-            for(std::size_t i=0;i<size_;++i)
-                result.data()[i] -= c;
-        } else {
-            for(auto& elem : *this)
-                elem -= c;
-        }
-        return result;
+    Matrix<T> operator*(const T& c) {
+        return scalarOperator(c, functors::MulOp());
     }
 
-    Matrix<T> operator/(const T& c) const& {
-        if (is_contiguous_) {
-            Matrix<T> result(dim_);
-            for(std::size_t i=0;i<size_;++i)
-                result.data()[i] = data()[i] / c;
-            return result;
-        }
-        Matrix<T> result(derived());
-        for(std::size_t i=0;i<size_;++i)
-            result.data()[i] /= c;
-        return result;
+    Matrix<T> operator/(const T& c) {
+        return scalarOperator(c, functors::DivOp());
     }
 
-    Derived operator/(const T& c) && {
-        Derived result(std::move(derived()));
-        if (is_contiguous_) {
-            for(std::size_t i=0;i<size_;++i)
-                result.data()[i] /= c;
-        } else {
-            for(auto& elem : *this)
-                elem /= c;
-        }
-        return result;
+    Derived& operator+=(const T& c) noexcept {
+        for(auto& elem : span())
+            elem += c;
+        return derived();
+    }
+    
+    Derived& operator-=(const T& c) noexcept {
+        for(auto& elem : span())
+            elem -= c;
+        return derived();
     }
 
+    Derived& operator*=(const T& c) noexcept {
+        for(auto& elem : span())
+            elem *= c;
+        return derived();
+    }
 
-    template<MatrixType MatA, MatrixType MatB>
-    friend auto Hadamard(MatA&& A, MatB&& B);
+    Derived& operator/=(const T& c) noexcept {
+        for(auto& elem : span())
+            elem /= c;
+        return derived();
+    }
 
     template<typename Func>
     Matrix<T> map(Func&& f) const& {
@@ -532,7 +509,23 @@ public:
         return result;
     }
 
-    T sum() const {
+    Matrix<T> abs() { return map(functors::AbsOp()); }
+
+    Matrix<T> square() { return map(functors::SquareOp()); }
+
+    Matrix<T> sqrt() { return map(functors::SqrtOp()); }
+
+    Matrix<T> exp() { return map(functors::ExpOp()); }
+
+    Matrix<T> log() { return map(functors::LogOp()); }
+
+    Matrix<T> neg() { return map(functors::NegateOp()); }
+
+    Matrix<T> rec() { return map(functors::ReciprocalOp()); }
+
+    Matrix<T> operator-() { return neg(); }
+
+    T sum() const noexcept {
         return std::accumulate(begin(), end(), T{});
     }
 
