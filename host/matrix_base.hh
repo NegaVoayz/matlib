@@ -529,18 +529,18 @@ public:
         return std::accumulate(begin(), end(), T{});
     }
 
-    T avg() const {
+    T avg() const noexcept {
         return sum() / static_cast<T>(size_);
     }
 
-    T max() const {
+    T max() const noexcept {
         T m = *data();
         for(const auto& elem : *this)
             if(m < elem) m = elem;
         return m;
     }
 
-    T min() const {
+    T min() const noexcept {
         T m = *data();
         for(const auto& elem : *this)
             if(elem < m) m = elem;
