@@ -51,6 +51,10 @@ public:
     GPUSpan<T> span() const {
         return GPUSpan<T>(d_ptr, size_);
     }
+
+    operator GPUSpan<const T>() const {
+        return GPUSpan<const T>(d_ptr, size_);
+    }
     
     T* data() const { return d_ptr; }
     size_t size() const { return size_; }
@@ -110,6 +114,8 @@ private:
     size_t size_ = 0;
     
 public:
+    GPUBuffer() = default;
+
     GPUBuffer(size_t elements) : size_(elements) {
         cudaMalloc(&d_ptr, size_ * sizeof(T));
     }
@@ -196,12 +202,20 @@ public:
     }
     
     // 暴露非拥有视图
-    GPUSpan<T> span() {
+    GPUSpan<T> span() const {
         return GPUSpan<T>(d_ptr, size_);
     }
     
-    GPUSpan<const T> span() const {
+    GPUSpan<const T> cspan() const {
         return GPUSpan<const T>(d_ptr, size_);
+    }
+
+    operator GPUSpan<T>() const {
+        return span();
+    }
+
+    operator GPUSpan<const T>() const {
+        return cspan();
     }
     
     T* data() { return d_ptr; }

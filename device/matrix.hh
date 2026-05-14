@@ -21,7 +21,7 @@ private:
 public:
 
     internal::GPUSpan<T> span() { return data_.span(); }
-    internal::GPUSpan<const T> span() const { return data_.span(); }
+    internal::GPUSpan<const T> span() const { return data_.cspan(); }
     T* data() { return data_.data(); }
     const T* data() const { return data_.data();} 
 
