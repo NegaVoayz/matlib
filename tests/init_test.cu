@@ -22,4 +22,7 @@ int main() {
     matlib::host::Matrix<float> C{2,2};
     C = (A*B).toHost();
     C.print();
+
+    std::cout<<"\n---===---\n";
+    (matlib::device::DotProduct(A,A)).print();
 }
