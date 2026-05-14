@@ -8,6 +8,10 @@ namespace matlib {
 
     using Shape = std::vector<std::size_t>;
 
+    size_t flatten(const Shape& shape) {
+        return std::accumulate(shape.begin(), shape.end(), Shape::value_type(1), std::multiplies<Shape::value_type>());
+    }
+
     struct Range {
         std::size_t start;
         std::size_t end;
