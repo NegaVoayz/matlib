@@ -387,9 +387,9 @@ public:
     Derived& operator+=(const MatrixBase<DerivedOther,T>& other) noexcept {
         check(is_contiguous_ && other.is_contiguous(), "non contiguous += not implemented");
         if(other.size() > size_) {
-            internal::reduce_to(*this, other, kernels::AddReduceOp(), kernels::AddOp());
+            internal::reduce_to(derived(), other.derived(), kernels::AddReduceOp(), kernels::AddOp());
         } else {
-            internal::broadcast_to(*this, other, kernels::AddOp());
+            internal::broadcast_to(derived(), other.derived(), kernels::AddOp());
         }
         return derived();
     }
@@ -398,9 +398,9 @@ public:
     Derived& operator-=(const MatrixBase<DerivedOther,T>& other) noexcept {
         check(is_contiguous_ && other.is_contiguous(), "non contiguous -= not implemented");
         if(other.size() > size_) {
-            internal::reduce_to(*this, other, kernels::AddReduceOp(), kernels::SubOp());
+            internal::reduce_to(derived(), other.derived(), kernels::AddReduceOp(), kernels::SubOp());
         } else {
-            internal::broadcast_to(*this, other, kernels::SubOp());
+            internal::broadcast_to(derived(), other.derived(), kernels::SubOp());
         }
         return derived();
     }
@@ -414,9 +414,9 @@ public:
     Derived& hadamard_(const MatrixBase<DerivedOther,T>& other) noexcept {
         check(is_contiguous_, "non contiguous inplace hadamard not implemented");
         if(other.size() > size_) {
-            internal::reduce_to(*this, other, kernels::AddReduceOp(), kernels::MulOp());
+            internal::reduce_to(derived(), other.derived(), kernels::AddReduceOp(), kernels::MulOp());
         } else {
-            internal::broadcast_to(*this, other, kernels::MulOp());
+            internal::broadcast_to(derived(), other.derived(), kernels::MulOp());
         }
         return derived();
     }
@@ -433,17 +433,17 @@ public:
     template<typename Op>
     Matrix<T> scalarOperator(const T& c, const Op& op) const& {
         if (is_contiguous_) {
-            return internal::scalar_op(data(), c, op);
+            return internal::scalar_op(*this, c, op);
         }
         Matrix<T> result(derived());
-        internal::scalar_op_to(result.data(), c, op);
+        internal::scalar_op_to(result, c, op);
         return result;
     }
 
     template<typename Op>
     Matrix<T> scalarOperator(const T& c, const Op& op) && {
         Matrix<T> result(std::move(derived()));
-        internal::scalar_op_to(result.data(), c, op);
+        internal::scalar_op_to(result, c, op);
         return result;
     }
 
@@ -463,34 +463,34 @@ public:
         return scalarOperator(c, kernels::DivOp());
     }
 
-    Matrix<T>& operator+=(const T& c) noexcept {
+    Derived& operator+=(const T& c) noexcept {
         check(is_contiguous_, "non contiguous += not implemented");
         internal::scalar_op_to(*this, c, kernels::AddOp());
-        return *this;
+        return derived();
     }
     
-    Matrix<T>& operator-=(const T& c) noexcept {
+    Derived& operator-=(const T& c) noexcept {
         check(is_contiguous_, "non contiguous -= not implemented");
         internal::scalar_op_to(*this, c, kernels::SubOp());
-        return *this;
+        return derived();
     }
 
-    Matrix<T>& operator*=(const T& c) noexcept {
+    Derived& operator*=(const T& c) noexcept {
         check(is_contiguous_, "non contiguous *= not implemented");
         internal::scalar_op_to(*this, c, kernels::MulOp());
-        return *this;
+        return derived();
     }
 
-    Matrix<T>& operator/=(const T& c) noexcept {
+    Derived& operator/=(const T& c) noexcept {
         check(is_contiguous_, "non contiguous /= not implemented");
         internal::scalar_op_to(*this, c, kernels::DivOp());
-        return *this;
+        return derived();
     }
 
     template<typename MapOp>
     Matrix<T> map(const MapOp& op) const& {
         if(is_contiguous_)
-            return internal::project(*this, op);
+            return internal::project(derived(), op);
 
         Matrix<T> result(derived());
         internal::project_to(result, op);
