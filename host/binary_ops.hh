@@ -3,114 +3,6 @@
 
 namespace matlib::host {
 
-template<MatrixType MatA, MatrixType MatB>
-auto operator+(MatA&& A, MatB&& B) {
-    using T = std::common_type_t<
-        typename std::remove_cvref_t<MatA>::value_type,
-        typename std::remove_cvref_t<MatB>::value_type
-    >;
-    if(A.size() > B.size()) {
-        Matrix<T> ret(std::forward<MatA>(A));
-        ret += B;
-        return ret;
-    }
-    if(B.size() > A.size()) {
-        Matrix<T> ret(std::forward<MatB>(B));
-        ret += A;
-        return ret;
-    }
-
-    if constexpr (TempMatrix<MatA>) {
-        Matrix<T> ret(std::forward<MatA>(A));
-        ret += B;
-        return ret;
-    } else {
-        Matrix<T> ret(std::forward<MatB>(B));
-        ret += A;
-        return ret;
-    }
-}
-
-template<MatrixType MatA, MatrixType MatB>
-auto operator-(MatA&& A, MatB&& B) {
-    using T = std::common_type_t<
-        typename std::remove_cvref_t<MatA>::value_type,
-        typename std::remove_cvref_t<MatB>::value_type
-    >;
-    if(A.size() > B.size()) {
-        Matrix<T> ret(std::forward<MatA>(A));
-        ret -= B;
-        return ret;
-    }
-    if(B.size() > A.size()) {
-        Matrix<T> ret(std::forward<MatB>(B));
-        ret -= A;
-        return ret;
-    }
-
-    if constexpr (TempMatrix<MatA>) {
-        Matrix<T> ret(std::forward<MatA>(A));
-        ret -= B;
-        return ret;
-    } else {
-        Matrix<T> ret(std::forward<MatB>(B));
-        ret -= A;
-        return ret;
-    }
-}
-
-template<MatrixType MatB>
-auto operator+(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
-    using T = typename std::remove_cvref_t<MatB>::value_type;
-    Matrix<T> ret(std::forward<MatB>(B));
-    for(auto& elem : ret.data()) elem = a + elem;
-    return ret;
-}
-
-template<MatrixType MatB>
-auto operator-(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
-    using T = typename std::remove_cvref_t<MatB>::value_type;
-    Matrix<T> ret(std::forward<MatB>(B));
-    for(auto& elem : ret.data()) elem = a - elem;
-    return ret;
-}
-
-template<MatrixType MatB>
-auto operator-(MatB&& B) {
-    using T = typename std::remove_cvref_t<MatB>::value_type;
-    Matrix<T> ret(std::forward<MatB>(B));
-    for(auto& elem : ret.data()) elem = -elem;
-    return ret;
-}
-
-template<MatrixType MatA, MatrixType MatB>
-auto Hadamard(MatA&& A, MatB&& B) {
-    using T = std::common_type_t<
-        typename std::remove_cvref_t<MatA>::value_type,
-        typename std::remove_cvref_t<MatB>::value_type
-    >;
-    if(A.size() > B.size()) {
-        Matrix<T> ret(std::forward<MatA>(A));
-        ret.hadamard_(B);
-        return ret;
-    }
-    if(B.size() > A.size()) {
-        Matrix<T> ret(std::forward<MatB>(B));
-        ret.hadamard_(A);
-        return ret;
-    }
-
-    if constexpr (TempMatrix<MatA>) {
-        Matrix<T> ret(std::forward<MatA>(A));
-        ret.hadamard_(B);
-        return ret;
-    } else {
-        Matrix<T> ret(std::forward<MatB>(B));
-        ret.hadamard_(A);
-        return ret;
-    }
-}
-
 template<MatrixType MatA, MatrixType MatB, typename Func>
 auto Map(MatA&& A, MatB&& B, Func f) {
     using T = std::common_type_t<
@@ -152,6 +44,61 @@ auto Map(MatA&& A, MatB&& B, Func f) {
         }
         return ret;
     }
+}
+
+template<MatrixType MatA, MatrixType MatB>
+auto operator+(MatA&& A, MatB&& B) {
+    return Map(std::forward<MatA>(A), std::forward<MatB>(B), [](auto a, auto b) {return a+b;});
+}
+
+template<MatrixType MatA, MatrixType MatB>
+auto operator-(MatA&& A, MatB&& B) {
+    return Map(std::forward<MatA>(A), std::forward<MatB>(B), [](auto a, auto b) {return a-b;});
+}
+
+template<MatrixType MatB>
+auto operator+(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
+    using T = typename std::remove_cvref_t<MatB>::value_type;
+    Matrix<T> ret(std::forward<MatB>(B));
+    for(auto& elem : ret.data()) elem = a + elem;
+    return ret;
+}
+
+template<MatrixType MatB>
+auto operator*(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
+    using T = typename std::remove_cvref_t<MatB>::value_type;
+    Matrix<T> ret(std::forward<MatB>(B));
+    for(auto& elem : ret.data()) elem = a * elem;
+    return ret;
+}
+
+template<MatrixType MatB>
+auto operator/(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
+    using T = typename std::remove_cvref_t<MatB>::value_type;
+    Matrix<T> ret(std::forward<MatB>(B));
+    for(auto& elem : ret.data()) elem = a / elem;
+    return ret;
+}
+
+template<MatrixType MatB>
+auto operator-(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
+    using T = typename std::remove_cvref_t<MatB>::value_type;
+    Matrix<T> ret(std::forward<MatB>(B));
+    for(auto& elem : ret.data()) elem = a - elem;
+    return ret;
+}
+
+template<MatrixType MatB>
+auto operator-(MatB&& B) {
+    using T = typename std::remove_cvref_t<MatB>::value_type;
+    Matrix<T> ret(std::forward<MatB>(B));
+    for(auto& elem : ret.data()) elem = -elem;
+    return ret;
+}
+
+template<MatrixType MatA, MatrixType MatB>
+auto Hadamard(MatA&& A, MatB&& B) {
+    return Map(std::forward<MatA>(A), std::forward<MatB>(B), [](auto a, auto b) {return a*b;});
 }
 
 // m,n n,p -> m,p
