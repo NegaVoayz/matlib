@@ -1,7 +1,7 @@
 #pragma once
 #include "fwd.hh"
 #include "matrix_base.hh"
-#include "matmul.hh"
+#include "cuda_ops/matmul.hh"
 
 namespace matlib::device {
 
