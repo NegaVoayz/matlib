@@ -1,5 +1,4 @@
-#define USE_CUDA 1
-#include "../core.h"
+#include "matlib.hh"
 #include <iostream>
 
 int main() {
