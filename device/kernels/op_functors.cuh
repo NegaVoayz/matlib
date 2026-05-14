@@ -59,7 +59,7 @@ namespace matlib::device::kernels
 
     struct MinReduceOp {
         template<typename T>
-        __device__ __forceinline__ T init() const { return -INFINITY; }
+        __device__ __forceinline__ T init() const { return INFINITY; }
         
         template<typename T>
         __device__ __forceinline__ T operator()(T acc, T val) const { return min(acc, val); }
