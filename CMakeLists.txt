@@ -57,17 +57,17 @@ endif()
 set(INCLUDE_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
 
 # 定义 INTERFACE 库
-add_library(matrix INTERFACE)
+add_library(matlib INTERFACE)
 
 # 公共 include 目录（根目录 + host 目录）
-target_include_directories(matrix INTERFACE
+target_include_directories(matlib INTERFACE
     ${INCLUDE_ROOT}
     ${INCLUDE_ROOT}/host      # 允许直接 #include "matrix.hh"
 )
 
 # 根据 USE_CUDA 添加 device 目录
 if(USE_CUDA)
-    target_include_directories(matrix INTERFACE
+    target_include_directories(matlib INTERFACE
         ${INCLUDE_ROOT}/device  # 允许直接 #include "matrix.hh" (device版本)
     )
 endif()
@@ -75,23 +75,23 @@ endif()
 # CUDA 相关配置
 if(USE_CUDA)
     # CUDA include 目录
-    target_include_directories(matrix INTERFACE
+    target_include_directories(matlib INTERFACE
         ${CUDA_TOOLKIT_ROOT_DIR}/include
     )
     
     # CUDA 库路径
-    target_link_directories(matrix INTERFACE
+    target_link_directories(matlib INTERFACE
         ${CUDA_TOOLKIT_ROOT_DIR}/lib/x64
     )
     
     # 链接 CUDA 运行时库
-    target_link_libraries(matrix INTERFACE cudart cublas)
+    target_link_libraries(matlib INTERFACE cudart cublas)
     
     # 定义宏，用于条件编译
-    target_compile_definitions(matrix INTERFACE USE_CUDA=1)
+    target_compile_definitions(matlib INTERFACE USE_CUDA=1)
 else()
     # 定义宏，标识无 CUDA 环境
-    target_compile_definitions(matrix INTERFACE USE_CUDA=0)
+    target_compile_definitions(matlib INTERFACE USE_CUDA=0)
 endif()
 
 # 测试可执行文件
@@ -111,7 +111,7 @@ if(BUILD_TESTS)
             endif()
             
             add_executable(${test_name} ${test_file})
-            target_link_libraries(${test_name} matrix)
+            target_link_libraries(${test_name} matlib)
             target_include_directories(${test_name} PRIVATE 
                 ${INCLUDE_ROOT}
                 ${INCLUDE_ROOT}/host
