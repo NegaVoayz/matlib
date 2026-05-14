@@ -1,7 +1,7 @@
 #pragma once
 
-namespace matlib::device::kernels
-{
+namespace matlib::device::kernels {
+
     template<typename T, typename ReduceOp>
     __global__ void reduce_partial_kernel(
         T* __restrict__ partial,
