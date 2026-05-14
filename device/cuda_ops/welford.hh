@@ -5,7 +5,7 @@
 
 namespace matlib::device::internal{
 
-template<typename T, typename Derived, typename ReduceOp>
+template<typename T, typename Derived>
 std::pair<T, T> mean_and_variance_welford(const MatrixBase<Derived,T>& input) {
     size_t N = input.size();
     
