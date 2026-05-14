@@ -24,8 +24,8 @@ auto Map(MatA&& A, MatB&& B, BinaryOp&& op) {
         if constexpr (!TempMatrix<MatA>) {
             return internal::broadcast(std::forward<MatB>(B), std::forward<MatA>(A), kernels::Swapped(std::forward<BinaryOp>(op)));
         }
-        Matrix<T> ret(std::forward<MatA>(B));
         internal::broadcast_to(ret, std::forward<MatB>(B), kernels::Swapped(std::forward<BinaryOp>(op)));
+        Matrix<T> ret(std::forward<MatB>(B));
         return ret;
     }
 
