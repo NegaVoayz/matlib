@@ -14,6 +14,7 @@
 #endif
 
 #include "common.hh"
+#include "error.hh"
 #include "fwd.hh"
 #include "traits.hh"
 
