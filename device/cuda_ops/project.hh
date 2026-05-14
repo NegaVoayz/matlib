@@ -1,5 +1,6 @@
 #pragma once
 #include "fwd.hh"
+#include "error.hh"
 #include "traits.hh"
 #include "kernels/elem_wise.cuh"
 
