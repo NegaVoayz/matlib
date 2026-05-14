@@ -573,6 +573,8 @@ public:
     MatrixView<T> operator()(Args... args);
 
     ::matlib::host::Matrix<T> toHost() const;
+
+    void print() const {toHost().print();}
 };
     
 };
