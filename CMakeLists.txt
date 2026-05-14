@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(matrix LANGUAGES CXX)
+project(matlib LANGUAGES CXX)
 
 # 构建选项
 option(USE_CUDA "Enable CUDA GPU support" ON)
