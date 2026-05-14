@@ -2,6 +2,19 @@
 
 namespace matlib::device::kernels
 {
+    template<typename BinaryOp>
+    struct Swapped {
+        BinaryOp op;
+        constexpr Swapped() requires std::is_default_constructible_v<BinaryOp> 
+            : op{} {}
+        
+        constexpr explicit Swapped(BinaryOp const& o) : op(o) {}
+        constexpr explicit Swapped(BinaryOp&& o) noexcept : op(std::move(o)) {}
+
+        template<typename T>
+        __device__ __forceinline__ T operator()(T a, T b) const { return op(b, a); }
+    };
+
     struct AddOp {
         template<typename T>
         __device__ __forceinline__ T operator()(T a, T b) const { return a + b; }
@@ -12,11 +25,6 @@ namespace matlib::device::kernels
         __device__ __forceinline__ T operator()(T a, T b) const { return a - b; }
     };
 
-    struct SubInvOp {
-        template<typename T>
-        __device__ __forceinline__ T operator()(T a, T b) const { return b - a; }
-    };
-
     struct MulOp {
         template<typename T>
         __device__ __forceinline__ T operator()(T a, T b) const { return a * b; }
@@ -25,11 +33,6 @@ namespace matlib::device::kernels
     struct DivOp {
         template<typename T>
         __device__ __forceinline__ T operator()(T a, T b) const { return a / b; }
-    };
-
-    struct DivInvOp {
-        template<typename T>
-        __device__ __forceinline__ T operator()(T a, T b) const { return b / a; }
     };
 
     struct AddReduceOp {
