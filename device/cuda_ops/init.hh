@@ -41,4 +41,4 @@ void set_constant(MatrixBase<Derived, T>& A, T c) {
     );
 }
     
-};
+}

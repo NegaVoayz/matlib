@@ -35,4 +35,4 @@ Matrix<T> Convolve(const MatrixBase<DerivedImg, T>& Img, const MatrixBase<Derive
     error("convolve not implemented");
 }
     
-};
+}

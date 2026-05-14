@@ -55,4 +55,4 @@ concept TempMatrix = MatrixType<T> &&  // should be some matrix
                      std::is_rvalue_reference_v<T&&> &&  // should be right value
                      is_matrix<std::remove_cvref_t<T>>::value; // should not be any view
     
-};
+}

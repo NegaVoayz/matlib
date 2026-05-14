@@ -33,4 +33,4 @@ auto scalar_op(const MatrixBase<Derived,T>& src, const T& c, const Op& op) {
     return result;
 }
     
-};
+}

@@ -42,4 +42,4 @@ cublasStatus_t cublas_gemm_strided_batched<double>(
     return cublasDgemmStridedBatched(handle, transA, transB, m, n, k, alpha, A, lda, strideA, B, ldb, strideB, beta, C, ldc, strideC, batchCount);
 }
     
-};
+}

@@ -66,4 +66,4 @@ auto project_binary(const MatA& A, const MatB& B, const Op& op) {
     return C;
 }
     
-};
+}

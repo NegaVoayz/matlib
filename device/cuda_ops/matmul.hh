@@ -112,4 +112,4 @@ Matrix<T> matmul_generic(const MatrixBase<DerivedA, T>& A, const MatrixBase<Deri
     return C;
 }
     
-};
+}

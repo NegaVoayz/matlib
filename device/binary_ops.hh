@@ -92,4 +92,4 @@ auto Hadamard(MatA&& A, MatB&& B) {
     return Map(std::forward<MatA>(A), std::forward<MatB>(B), kernels::MulOp());
 }
     
-};
+}

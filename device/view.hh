@@ -77,4 +77,4 @@ public:
     const T* data() const noexcept { return data_.data();} 
 };
 
-};
+}

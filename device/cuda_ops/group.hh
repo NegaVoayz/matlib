@@ -154,4 +154,4 @@ Matrix<T> group_reduce(const MatrixBase<Derived,T>& input, const size_t flatten_
     return result;
 }
     
-};
+}

@@ -298,4 +298,4 @@ Matrix<T> col2im(const MatrixBase<Derived, T>& Col, const Shape& KernelShape, co
     return res;
 }
     
-};
+}

@@ -48,4 +48,4 @@ std::pair<T, T> mean_and_variance_welford(const MatrixBase<Derived,T>& input) {
     return {h_mean, h_var};
 }
     
-};
+}

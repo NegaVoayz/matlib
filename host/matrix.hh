@@ -62,4 +62,4 @@ public:
     Matrix(Matrix<T>&& other) noexcept : Base(std::move(other)), data_(std::move(other.data_)) { is_contiguous_ = true; }
 };
     
-};
+}

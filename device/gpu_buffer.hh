@@ -223,4 +223,4 @@ public:
     size_t size() const { return size_; }
 };
 
-};
+}

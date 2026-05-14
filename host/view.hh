@@ -85,4 +85,4 @@ public:
     std::span<const T> span() const { return data_; }
 };
     
-};
+}

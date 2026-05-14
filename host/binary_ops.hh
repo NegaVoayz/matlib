@@ -178,4 +178,4 @@ Matrix<T> MatrixBase<Derived,T>::operator*(const MatrixBase<DerivedOther, T>& ot
     return C;
 }
 
-};
+}

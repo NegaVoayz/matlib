@@ -43,4 +43,4 @@ auto reduce(const MatA&& A, const MatB&& B, const ReduceOp& reduce_op, const Bin
     return C;
 }
     
-};
+}

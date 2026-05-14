@@ -42,4 +42,4 @@ auto broadcast(const MatA& A, const MatB& B, const Op& op) {
     return C;
 }
 
-};
+}

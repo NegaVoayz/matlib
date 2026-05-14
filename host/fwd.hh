@@ -10,4 +10,4 @@ template<typename T> class MatrixView;
 template<typename T> class MatrixViewConst;
 template<typename Derived, typename T> class MatrixBase;
     
-};
+}

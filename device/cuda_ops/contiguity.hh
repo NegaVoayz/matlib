@@ -33,4 +33,4 @@ void copy_to_contiguous(T* dest, const T* src, size_t size,
     cudaFree(d_strides);
 }
     
-};
+}
