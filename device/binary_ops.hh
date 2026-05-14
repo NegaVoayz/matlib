@@ -14,7 +14,7 @@ auto Map(MatA&& A, MatB&& B, BinaryOp&& op) {
     >;
     if(A.size() > B.size()) {
         if constexpr (!TempMatrix<MatA>) {
-            return internal::broadcast(std::forward<MatA>(A), std::forward<MatB>(B), std::forward<BinrayOp>(op));
+            return internal::broadcast(std::forward<MatA>(A), std::forward<MatB>(B), std::forward<BinaryOp>(op));
         }
         Matrix<T> ret(std::forward<MatA>(A));
         internal::broadcast_to(ret, std::forward<MatB>(B), op);
@@ -22,27 +22,27 @@ auto Map(MatA&& A, MatB&& B, BinaryOp&& op) {
     }
     if(B.size() > A.size()) {
         if constexpr (!TempMatrix<MatA>) {
-            return internal::broadcast(std::forward<MatB>(B), std::forward<MatA>(A), kernels::Swapped(std::forward<BinrayOp>(op)));
+            return internal::broadcast(std::forward<MatB>(B), std::forward<MatA>(A), kernels::Swapped(std::forward<BinaryOp>(op)));
         }
         Matrix<T> ret(std::forward<MatA>(B));
-        internal::broadcast_to(ret, std::forward<MatB>(B), kernels::Swapped(std::forward<BinrayOp>(op)));
+        internal::broadcast_to(ret, std::forward<MatB>(B), kernels::Swapped(std::forward<BinaryOp>(op)));
         return ret;
     }
 
     // no circling for equally sized matrices A&B
     if constexpr (TempMatrix<MatA>) {
         Matrix<T> ret(std::forward<MatA>(A));
-        internal::project_binary_to(ret, std::forward<MatB>(B), std::forward<BinrayOp>(op));
+        internal::project_binary_to(ret, std::forward<MatB>(B), std::forward<BinaryOp>(op));
         return ret;
     }
 
     if constexpr (TempMatrix<MatB>) {
         Matrix<T> ret(std::forward<MatB>(B));
-        internal::project_binary_to(ret, std::forward<MatA>(A), kernels::Swapped(std::forward<BinrayOp>(op)));
+        internal::project_binary_to(ret, std::forward<MatA>(A), kernels::Swapped(std::forward<BinaryOp>(op)));
         return ret;
     }
 
-    return internal::project_binary(std::forward<MatA>(A), std::forward<MatB>(B), std::forward<BinrayOp>(op));
+    return internal::project_binary(std::forward<MatA>(A), std::forward<MatB>(B), std::forward<BinaryOp>(op));
 }
 
 template<MatrixType MatA, MatrixType MatB>
