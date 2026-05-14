@@ -89,9 +89,17 @@ if(USE_CUDA)
     
     # 定义宏，用于条件编译
     target_compile_definitions(matlib INTERFACE USE_CUDA=1)
+
+    set_target_properties(matlib PROPERTIES 
+        INTERFACE_USE_CUDA TRUE
+    )
 else()
     # 定义宏，标识无 CUDA 环境
     target_compile_definitions(matlib INTERFACE USE_CUDA=0)
+
+    set_target_properties(matlib PROPERTIES 
+        INTERFACE_USE_CUDA FALSE
+    )
 endif()
 
 # 测试可执行文件
