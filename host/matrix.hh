@@ -59,7 +59,50 @@ public:
 
     Matrix(const Matrix<T>& other) : Base(other), data_(other.data_) { is_contiguous_ = true; }
 
-    Matrix(Matrix<T>&& other) noexcept : Base(std::move(other)), data_(std::move(other.data_)) { is_contiguous_ = true; }
+    Matrix(Matrix<T>&& other) noexcept : Base(std::move(other)), data_(std::move(other.data_)) { is_contiguous_ = true; }  
+
+    Matrix<T>& SetRandXavier() {
+        // V = 2 / (fan_in + fan_out)
+        size_t fan_in = dim_.size() >= 2 ? dim_[1] : 1;
+        size_t fan_out = dim_[0];
+        T variance = T(2) / T(fan_in + fan_out);
+        T stddev = std::sqrt(variance);
+        
+        std::normal_distribution<T> dist(0.0, stddev);
+        
+        for (auto& val : data_)
+            val = dist(internal::_gen);
+        return *this;
+    }
+
+    Matrix<T>& SetRandHe() {        
+        size_t fan_in = dim().size() >= 2 ? dim()[1] : 1;
+        T stddev = std::sqrt(T(2) / T(fan_in));
+        
+        std::normal_distribution<T> dist(0.0, stddev);
+        
+        for (auto& val : data_)
+                val = dist(internal::_gen);
+        return *this;
+    }
+    
+    Matrix<T>& SetRandLecun() {      
+        size_t fan_in = dim().size() >= 2 ? dim()[1] : 1;
+        T stddev = std::sqrt(T(1) / T(fan_in));
+        std::normal_distribution<T> dist(0, stddev);
+        
+        for (auto& val : data_)
+                val = dist(internal::_gen);
+        return *this;
+    }  
+    
+    Matrix<T>& SetRandBinary(T scale) {    
+        static std::uniform_real_distribution<T> dist(0.0, 1.0);
+        
+        for (auto& val : data_)
+                val = (dist(internal::_gen) < 0.5) ? -scale : scale;
+        return *this;
+    }  
 };
     
 }

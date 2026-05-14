@@ -565,65 +565,6 @@ public:
         return derived();
     }
 
-    Derived& SetRandXavier() {
-        // V = 2 / (fan_in + fan_out)
-        size_t fan_in = dim_.size() >= 2 ? dim_[1] : 1;
-        size_t fan_out = dim_[0];
-        T variance = T(2) / T(fan_in + fan_out);
-        T stddev = std::sqrt(variance);
-        
-        std::normal_distribution<T> dist(0.0, stddev);
-        
-        if(is_contiguous_)
-            for (auto& val : span())
-                val = dist(::matlib::internal::_gen);
-        else
-            for (auto& val : *this)
-                val = dist(::matlib::internal::_gen);
-        return derived();
-    }
-
-    Derived& SetRandHe() {        
-        size_t fan_in = dim().size() >= 2 ? dim()[1] : 1;
-        T stddev = std::sqrt(T(2) / T(fan_in));
-        
-        std::normal_distribution<T> dist(0.0, stddev);
-        
-        if(is_contiguous_)
-            for (auto& val : span())
-                val = dist(internal::_gen);
-        else
-            for (auto& val : *this)
-                val = dist(internal::_gen);
-        return derived();
-    }
-    
-    Derived& SetRandLecun() {      
-        size_t fan_in = dim().size() >= 2 ? dim()[1] : 1;
-        T stddev = std::sqrt(T(1) / T(fan_in));
-        std::normal_distribution<T> dist(0, stddev);
-        
-        if(is_contiguous_)
-            for (auto& val : span())
-                val = dist(internal::_gen);
-        else
-            for (auto& val : *this)
-                val = dist(internal::_gen);
-        return derived();
-    }  
-    
-    Derived& SetRandBinary(T scale) {    
-        static std::uniform_real_distribution<T> dist(0.0, 1.0);
-        
-        if(is_contiguous_)
-            for (auto& val : span())
-                val = (dist(internal::_gen) < 0.5) ? -scale : scale;
-        else
-            for (auto& val : *this)
-                val = (dist(internal::_gen) < 0.5) ? -scale : scale;
-        return derived();
-    }  
-
     const Derived& operator=(const T& num) {
         if(is_contiguous()) {
             std::span<T> span_ = span();
