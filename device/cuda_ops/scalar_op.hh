@@ -6,7 +6,7 @@
 namespace matlib::device::internal{
 
 template<typename T, typename Derived, typename Op>
-void scalar_op_to(MatrixBase<Derived,T>&& mat, const T& c, Op op) {
+void scalar_op_to(MatrixBase<Derived,T>&& mat, const T& c, const Op& op) {
     const size_t size = mat.size();
     
     const size_t block_size = 256;
@@ -18,7 +18,7 @@ void scalar_op_to(MatrixBase<Derived,T>&& mat, const T& c, Op op) {
 }
 
 template<typename T, typename Derived, typename Op>
-auto scalar_op(const MatrixBase<Derived,T>& src, const T& c, Op op) {
+auto scalar_op(const MatrixBase<Derived,T>& src, const T& c, const Op& op) {
     Matrix<T> result(src.dim());
 
     const size_t size = src.size();

@@ -7,7 +7,7 @@ namespace matlib::device::internal{
 
 // 完整归约（多级）
 template<typename T, typename Derived, typename ReduceOp>
-T reduce(const MatrixBase<Derived,T>& input, ReduceOp op) {
+T reduce(const MatrixBase<Derived,T>& input, const ReduceOp& op) {
     size_t N = input.size();
     
     if (N == 0) return op.template init<T>();

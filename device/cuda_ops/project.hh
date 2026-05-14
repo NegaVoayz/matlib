@@ -6,7 +6,7 @@
 namespace matlib::device::internal{
 
 template<MatrixType MatA, typename Op>
-void project_to(MatA&& A, Op op) {
+void project_to(MatA&& A, const Op& op) {
     using T = std::remove_cvref_t<MatA>::value_type;
     const size_t size = A.size();
     
@@ -19,7 +19,7 @@ void project_to(MatA&& A, Op op) {
 }
 
 template<MatrixType MatA, typename Op>
-void project(const MatA& A, Op op) {
+auto project(const MatA& A, const Op& op) {
     using T = std::remove_cvref_t<MatA>::value_type;
     Matrix<T> C(A.dim());
     const size_t size = A.size();

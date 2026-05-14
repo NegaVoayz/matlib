@@ -6,7 +6,7 @@
 namespace matlib::device::internal {
 
 template<MatrixType MatA, MatrixType MatB, typename Op>
-void broadcast_to(MatA&& A, const MatB& B, Op op) {
+void broadcast_to(MatA&& A, const MatB& B, const Op& op) {
     using T = std::common_type_t<
         typename std::remove_cvref_t<MatA>::value_type,
         typename std::remove_cvref_t<MatB>::value_type
@@ -23,7 +23,7 @@ void broadcast_to(MatA&& A, const MatB& B, Op op) {
 }
 
 template<MatrixType MatA, MatrixType MatB, typename Op>
-auto broadcast(const MatA& A, const MatB& B, Op op) {
+auto broadcast(const MatA& A, const MatB& B, const Op& op) {
     using T = std::common_type_t<
         typename std::remove_cvref_t<MatA>::value_type,
         typename std::remove_cvref_t<MatB>::value_type

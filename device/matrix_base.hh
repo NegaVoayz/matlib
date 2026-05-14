@@ -431,7 +431,7 @@ public:
     friend auto Hadamard(MatA&& A, MatB&& B);
 
     template<typename Op>
-    Matrix<T> scalarOperator(const T& c, Op op) const& {
+    Matrix<T> scalarOperator(const T& c, const Op& op) const& {
         if (is_contiguous_) {
             return internal::scalar_op(data(), c, op);
         }
@@ -441,7 +441,7 @@ public:
     }
 
     template<typename Op>
-    Matrix<T> scalarOperator(const T& c, Op op) && {
+    Matrix<T> scalarOperator(const T& c, const Op& op) && {
         Matrix<T> result(std::move(derived()));
         internal::scalar_op_to(result.data(), c, op);
         return result;
@@ -488,7 +488,7 @@ public:
     }
 
     template<typename MapOp>
-    Matrix<T> map(MapOp op) const& {
+    Matrix<T> map(const MapOp& op) const& {
         if(is_contiguous_)
             return internal::project(*this, op);
 
@@ -498,7 +498,7 @@ public:
     }
 
     template<typename MapOp>
-    Matrix<T> map(MapOp op) && {
+    Matrix<T> map(const MapOp& op) && {
         if(is_contiguous_) {
             Matrix<T> result(std::move(derived()));
             internal::project_to(result, op);
