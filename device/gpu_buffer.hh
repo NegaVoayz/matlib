@@ -161,6 +161,7 @@ public:
             size_ = other.size_;
         }
         cudaMemcpy(d_ptr, other.d_ptr, other.size_ * sizeof(T), cudaMemcpyDeviceToDevice);
+        return *this;
     }
     
     // move
