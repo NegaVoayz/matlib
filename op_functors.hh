@@ -1,6 +1,6 @@
 #pragma once
 
-namespace matlib::device::kernels
+namespace matlib::functors
 {
     template<typename BinaryOp>
     struct Swapped {
@@ -102,4 +102,5 @@ namespace matlib::device::kernels
         template<typename T>
         __device__ __forceinline__ T operator()(T x) const { return T(1) / x; }
     };
+
 } // namespace kernels

@@ -26,7 +26,7 @@ Matrix<T> MatMul_ABt(const MatrixBase<DerivedA, T>& A, const MatrixBase<DerivedB
 template<MatrixType MatA, MatrixType MatB>
 auto DotProduct(MatA&& A, MatB&& B) {
     auto temp = Hadamard(std::forward<MatA>(A), std::forward<MatB>(B));
-    return internal::group_reduce(temp, 1, kernels::AddReduceOp());
+    return internal::group_reduce(temp, 1, functors::AddReduceOp());
 }
 
 template<typename DerivedImg, typename DerivedKer, typename T>

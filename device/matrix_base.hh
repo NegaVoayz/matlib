@@ -14,7 +14,7 @@
 #include "cuda_ops/scalar_op.hh"
 #include "cuda_ops/project.hh"
 #include "cuda_ops/init.hh"
-#include "kernels/op_functors.cuh"
+#include "op_functors.hh"
 #include "gpu_buffer.hh"
 
 #include "error.hh"
@@ -387,9 +387,9 @@ public:
     Derived& operator+=(const MatrixBase<DerivedOther,T>& other) noexcept {
         check(is_contiguous_ && other.is_contiguous(), "non contiguous += not implemented");
         if(other.size() > size_) {
-            internal::reduce_to(derived(), other.derived(), kernels::AddReduceOp(), kernels::AddOp());
+            internal::reduce_to(derived(), other.derived(), functors::AddReduceOp(), functors::AddOp());
         } else {
-            internal::broadcast_to(derived(), other.derived(), kernels::AddOp());
+            internal::broadcast_to(derived(), other.derived(), functors::AddOp());
         }
         return derived();
     }
@@ -398,9 +398,9 @@ public:
     Derived& operator-=(const MatrixBase<DerivedOther,T>& other) noexcept {
         check(is_contiguous_ && other.is_contiguous(), "non contiguous -= not implemented");
         if(other.size() > size_) {
-            internal::reduce_to(derived(), other.derived(), kernels::AddReduceOp(), kernels::SubOp());
+            internal::reduce_to(derived(), other.derived(), functors::AddReduceOp(), functors::SubOp());
         } else {
-            internal::broadcast_to(derived(), other.derived(), kernels::SubOp());
+            internal::broadcast_to(derived(), other.derived(), functors::SubOp());
         }
         return derived();
     }
@@ -414,9 +414,9 @@ public:
     Derived& hadamard_(const MatrixBase<DerivedOther,T>& other) noexcept {
         check(is_contiguous_, "non contiguous inplace hadamard not implemented");
         if(other.size() > size_) {
-            internal::reduce_to(derived(), other.derived(), kernels::AddReduceOp(), kernels::MulOp());
+            internal::reduce_to(derived(), other.derived(), functors::AddReduceOp(), functors::MulOp());
         } else {
-            internal::broadcast_to(derived(), other.derived(), kernels::MulOp());
+            internal::broadcast_to(derived(), other.derived(), functors::MulOp());
         }
         return derived();
     }
@@ -448,42 +448,42 @@ public:
     }
 
     Matrix<T> operator+(const T& c) {
-        return scalarOperator(c, kernels::AddOp());
+        return scalarOperator(c, functors::AddOp());
     }
     
     Matrix<T> operator-(const T& c) {
-        return scalarOperator(c, kernels::SubOp());
+        return scalarOperator(c, functors::SubOp());
     }
 
     Matrix<T> operator*(const T& c) {
-        return scalarOperator(c, kernels::MulOp());
+        return scalarOperator(c, functors::MulOp());
     }
 
     Matrix<T> operator/(const T& c) {
-        return scalarOperator(c, kernels::DivOp());
+        return scalarOperator(c, functors::DivOp());
     }
 
     Derived& operator+=(const T& c) noexcept {
         check(is_contiguous_, "non contiguous += not implemented");
-        internal::scalar_op_to(*this, c, kernels::AddOp());
+        internal::scalar_op_to(*this, c, functors::AddOp());
         return derived();
     }
     
     Derived& operator-=(const T& c) noexcept {
         check(is_contiguous_, "non contiguous -= not implemented");
-        internal::scalar_op_to(*this, c, kernels::SubOp());
+        internal::scalar_op_to(*this, c, functors::SubOp());
         return derived();
     }
 
     Derived& operator*=(const T& c) noexcept {
         check(is_contiguous_, "non contiguous *= not implemented");
-        internal::scalar_op_to(*this, c, kernels::MulOp());
+        internal::scalar_op_to(*this, c, functors::MulOp());
         return derived();
     }
 
     Derived& operator/=(const T& c) noexcept {
         check(is_contiguous_, "non contiguous /= not implemented");
-        internal::scalar_op_to(*this, c, kernels::DivOp());
+        internal::scalar_op_to(*this, c, functors::DivOp());
         return derived();
     }
 
@@ -510,24 +510,24 @@ public:
         return result;
     }
 
-    Matrix<T> abs() { return map(kernels::AbsOp()); }
+    Matrix<T> abs() { return map(functors::AbsOp()); }
 
-    Matrix<T> square() { return map(kernels::SquareOp()); }
+    Matrix<T> square() { return map(functors::SquareOp()); }
 
-    Matrix<T> sqrt() { return map(kernels::SqrtOp()); }
+    Matrix<T> sqrt() { return map(functors::SqrtOp()); }
 
-    Matrix<T> exp() { return map(kernels::ExpOp()); }
+    Matrix<T> exp() { return map(functors::ExpOp()); }
 
-    Matrix<T> log() { return map(kernels::LogOp()); }
+    Matrix<T> log() { return map(functors::LogOp()); }
 
-    Matrix<T> neg() { return map(kernels::NegateOp()); }
+    Matrix<T> neg() { return map(functors::NegateOp()); }
 
-    Matrix<T> rec() { return map(kernels::ReciprocalOp()); }
+    Matrix<T> rec() { return map(functors::ReciprocalOp()); }
 
     Matrix<T> operator-() { return neg(); }
 
     T sum() const noexcept {
-        return internal::reduce(*this, kernels::AddReduceOp());
+        return internal::reduce(*this, functors::AddReduceOp());
     }
 
     T avg() const noexcept {
@@ -535,11 +535,11 @@ public:
     }
 
     T max() const noexcept {
-        return internal::reduce(*this, kernels::MaxReduceOp());
+        return internal::reduce(*this, functors::MaxReduceOp());
     }
 
     T min() const noexcept {
-        return internal::reduce(*this, kernels::MinReduceOp());
+        return internal::reduce(*this, functors::MinReduceOp());
     }
 
     const Derived& operator=(const T& num) {
