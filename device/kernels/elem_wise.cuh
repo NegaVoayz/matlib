@@ -111,6 +111,33 @@ namespace matlib::device::kernels
         data[idx] = op(data[idx]);
     }
     
+    template<typename T, typename BinaryOp>
+    __global__ void map_binary_kernel(
+        T* __restrict__ c,
+        const T* __restrict__ a,
+        const T* __restrict__ b,
+        size_t N,
+        BinaryOp op
+    ) {
+        size_t idx = blockIdx.x * blockDim.x + threadIdx.x;
+        if (idx >= N) return;
+        
+        c[idx] = op(a[idx], b[idx]);
+    }
+
+    template<typename T, typename BinaryOp>
+    __global__ void map_binary_inplace_kernel(
+        T* __restrict__ a,
+        const T* __restrict__ b,
+        size_t N,
+        BinaryOp op
+    ) {
+        size_t idx = blockIdx.x * blockDim.x + threadIdx.x;
+        if (idx >= N) return;
+        
+        a[idx] = op(a[idx], b[idx]);
+    }
+    
     template<typename T, typename Op>
     __global__ void scalar_op_kernel(
         T* __restrict__ output,

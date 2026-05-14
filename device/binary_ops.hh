@@ -1,70 +1,65 @@
 #pragma once
 #include "matrix_base.hh"
 #include "cuda_ops/scalar_op.hh"
+#include "cuda_ops/broadcast.hh"
+#include "kernels/op_functors.cuh"
 
 namespace matlib::device {
 
-template<MatrixType MatA, MatrixType MatB>
-auto operator+(MatA&& A, MatB&& B) {
+template<MatrixType MatA, MatrixType MatB, typename BinaryOp>
+auto Map(MatA&& A, MatB&& B, BinaryOp&& op) {
     using T = std::common_type_t<
         typename std::remove_cvref_t<MatA>::value_type,
         typename std::remove_cvref_t<MatB>::value_type
     >;
     if(A.size() > B.size()) {
+        if constexpr (!TempMatrix<MatA>) {
+            return internal::broadcast(std::forward<MatA>(A), std::forward<MatB>(B), std::forward<BinrayOp>(op));
+        }
         Matrix<T> ret(std::forward<MatA>(A));
-        ret += B;
+        internal::broadcast_to(ret, std::forward<MatB>(B), op);
         return ret;
     }
     if(B.size() > A.size()) {
-        Matrix<T> ret(std::forward<MatB>(B));
-        ret += A;
+        if constexpr (!TempMatrix<MatA>) {
+            return internal::broadcast(std::forward<MatB>(B), std::forward<MatA>(A), kernels::Swapped(std::forward<BinrayOp>(op)));
+        }
+        Matrix<T> ret(std::forward<MatA>(B));
+        internal::broadcast_to(ret, std::forward<MatB>(B), kernels::Swapped(std::forward<BinrayOp>(op)));
         return ret;
     }
 
+    // no circling for equally sized matrices A&B
     if constexpr (TempMatrix<MatA>) {
         Matrix<T> ret(std::forward<MatA>(A));
-        ret += B;
-        return ret;
-    } else {
-        Matrix<T> ret(std::forward<MatB>(B));
-        ret += A;
+        internal::project_binary_to(ret, std::forward<MatB>(B), std::forward<BinrayOp>(op));
         return ret;
     }
+
+    if constexpr (TempMatrix<MatB>) {
+        Matrix<T> ret(std::forward<MatB>(B));
+        internal::project_binary_to(ret, std::forward<MatA>(A), kernels::Swapped(std::forward<BinrayOp>(op)));
+        return ret;
+    }
+
+    return internal::project_binary(std::forward<MatA>(A), std::forward<MatB>(B), std::forward<BinrayOp>(op));
+}
+
+template<MatrixType MatA, MatrixType MatB>
+auto operator+(MatA&& A, MatB&& B) {
+    return Map(std::forward<MatA>(A), std::forward<MatB>(B), kernels::AddOp());
 }
 
 template<MatrixType MatA, MatrixType MatB>
 auto operator-(MatA&& A, MatB&& B) {
-    using T = std::common_type_t<
-        typename std::remove_cvref_t<MatA>::value_type,
-        typename std::remove_cvref_t<MatB>::value_type
-    >;
-    if(A.size() > B.size()) {
-        Matrix<T> ret(std::forward<MatA>(A));
-        ret -= B;
-        return ret;
-    }
-    if(B.size() > A.size()) {
-        Matrix<T> ret(std::forward<MatB>(B));
-        ret -= A;
-        return ret;
-    }
-
-    if constexpr (TempMatrix<MatA>) {
-        Matrix<T> ret(std::forward<MatA>(A));
-        ret -= B;
-        return ret;
-    } else {
-        Matrix<T> ret(std::forward<MatB>(B));
-        ret -= A;
-        return ret;
-    }
+    return Map(std::forward<MatA>(A), std::forward<MatB>(B), kernels::SubOp());
 }
 
 template<MatrixType MatB>
 auto operator+(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
-    internal::scalar_op_to(ret, a, kernels::AddOp());
+    internal::scalar_op_to(ret, a, kernels::Swapped<kernels::AddOp>());
     return ret;
 }
 
@@ -72,80 +67,29 @@ template<MatrixType MatB>
 auto operator-(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
-    internal::scalar_op_to(ret, a, kernels::SubInvOp());
+    internal::scalar_op_to(ret, a, kernels::Swapped<kernels::SubOp>());
+    return ret;
+}
+
+template<MatrixType MatB>
+auto operator*(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
+    using T = typename std::remove_cvref_t<MatB>::value_type;
+    Matrix<T> ret(std::forward<MatB>(B));
+    internal::scalar_op_to(ret, a, kernels::Swapped<kernels::MulOp>());
+    return ret;
+}
+
+template<MatrixType MatB>
+auto operator/(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
+    using T = typename std::remove_cvref_t<MatB>::value_type;
+    Matrix<T> ret(std::forward<MatB>(B));
+    internal::scalar_op_to(ret, a, kernels::Swapped<kernels::DivOp>());
     return ret;
 }
 
 template<MatrixType MatA, MatrixType MatB>
 auto Hadamard(MatA&& A, MatB&& B) {
-    using T = std::common_type_t<
-        typename std::remove_cvref_t<MatA>::value_type,
-        typename std::remove_cvref_t<MatB>::value_type
-    >;
-    if(A.size() > B.size()) {
-        Matrix<T> ret(std::forward<MatA>(A));
-        ret.hadamard_(B);
-        return ret;
-    }
-    if(B.size() > A.size()) {
-        Matrix<T> ret(std::forward<MatB>(B));
-        ret.hadamard_(A);
-        return ret;
-    }
-
-    if constexpr (TempMatrix<MatA>) {
-        Matrix<T> ret(std::forward<MatA>(A));
-        ret.hadamard_(B);
-        return ret;
-    } else {
-        Matrix<T> ret(std::forward<MatB>(B));
-        ret.hadamard_(A);
-        return ret;
-    }
-}
-
-//TODO: fix it
-template<MatrixType MatA, MatrixType MatB, typename Func>
-auto Map(MatA&& A, MatB&& B, Func f) {
-    using T = std::common_type_t<
-        typename std::remove_cvref_t<MatA>::value_type,
-        typename std::remove_cvref_t<MatB>::value_type
-    >;
-    if(A.size() > B.size()) {
-        Matrix<T> ret(std::forward<MatA>(A));
-        auto it = B.cbegin();
-        for(auto& elem : ret.data()) {
-            if(it == B.cend()) it.restart();
-            elem = f(elem, *it);
-        }
-        return ret;
-    }
-    if(B.size() > A.size()) {
-        Matrix<T> ret(std::forward<MatB>(B));
-        auto it = A.cbegin();
-        for(auto& elem : ret.data()) {
-            if(it == A.cend()) it.restart();
-            elem = f(*it, elem);
-        }
-        return ret;
-    }
-
-    // no circling for equally sized matrices A&B
-    if constexpr (TempMatrix<MatA>) {
-        Matrix<T> ret(std::forward<MatA>(A));
-        auto it = B.cbegin();
-        for(auto& elem : ret.data()) {
-            elem = f(elem, *it);
-        }
-        return ret;
-    } else {
-        Matrix<T> ret(std::forward<MatB>(B));
-        auto it = A.cbegin();
-        for(auto& elem : ret.data()) {
-            elem = f(*it, elem);
-        }
-        return ret;
-    }
+    return Map(std::forward<MatA>(A), std::forward<MatB>(B), kernels::MulOp());
 }
     
 };
