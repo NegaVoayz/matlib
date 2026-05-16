@@ -382,7 +382,7 @@ public:
         return derived();
     }
 
-    MatrixView<T> transpose(std::size_t dim0 = 0, std::size_t dim1 = 1) {
+    MatrixView<T> transpose(std::size_t dim0 = 0, std::size_t dim1 = 1) & {
         Shape new_dims = dim_;
         Shape new_strides = stride_;
 
@@ -396,6 +396,30 @@ public:
             size_,
             false
         );
+    }
+
+    MatrixView<const T> transpose(std::size_t dim0 = 0, std::size_t dim1 = 1) const& {
+        Shape new_dims = dim_;
+        Shape new_strides = stride_;
+
+        std::swap(new_dims[dim0], new_dims[dim1]);
+        std::swap(new_strides[dim0], new_strides[dim1]);
+        
+        return MatrixView<const T>(
+            *this,
+            new_dims,
+            new_strides,
+            size_,
+            false
+        );
+    }
+
+    Derived transpose(std::size_t dim0 = 0, std::size_t dim1 = 1) && {
+        Derived result(std::move(derived()));
+        std::swap(result.dim_[dim0], result.dim_[dim1]);
+        std::swap(result.stride_[dim0], result.stride_[dim1]);
+        result.is_contiguous_ = false;
+        return result;
     }
 
     template<typename DerivedOther>
