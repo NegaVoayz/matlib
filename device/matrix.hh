@@ -59,6 +59,10 @@ public:
     
     Matrix(const std::initializer_list<std::size_t>& dim) : Base(dim), data_(size_) {}
     Matrix(const Shape& dim) : Base(dim), data_(size_) {}
+    Matrix(const Shape& dim, std::span<const T> src) : Base(dim), data_(src.size()) { 
+        check(data_.size() == size_, "dim and vector size not match");
+        data_.to_device(src);
+    }
 
     template<MatrixType Mat>
     Matrix(const Mat& other) : Base(other.dim()) { 
