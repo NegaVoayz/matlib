@@ -10,7 +10,7 @@ MatrixView<T> MatrixBase<Derived,T>::operator()(Args... args) {
     constexpr std::size_t num_args = sizeof...(args);
     const std::size_t rank = dim_.size();
     
-    check(num_args >= rank, "Too many indices for matrix rank");
+    check(num_args <= rank, "Too many indices for matrix rank");
 
     Shape new_dims;
     Shape new_strides;
