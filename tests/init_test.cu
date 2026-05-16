@@ -17,6 +17,8 @@ int main() {
     B(0,1) = 6;
     B(1,1) = 5;
     B(2,1) = 4;
+
+    B(matlib::All, 0).copy_from(A(0, matlib::All).transpose());
     
     matlib::host::Matrix<float> C{2,2};
     C = (A*B).toHost();

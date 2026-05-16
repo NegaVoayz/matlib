@@ -35,7 +35,7 @@ private:
         : Base(std::move(dim), std::move(stride), size, is_contiguous), data_(data) {}
 public:
     internal::GPUSpan<T> span() noexcept { return data_; }
-    internal::GPUSpan<const T> span() const noexcept { return data_; }
+    internal::GPUSpan<const T> span() const noexcept { return internal::GPUSpan<const T>(data_.data(), data_.size()); }
     T* data() noexcept { return data_.data(); }
     const T* data()  const noexcept { return data_.data();} 
 
