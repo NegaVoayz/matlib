@@ -82,7 +82,7 @@ public:
     }
 
     Matrix<T>& SetRandHe() {        
-        size_t fan_in = dim().size() >= 2 ? dim()[1] : 1;
+        size_t fan_in = dim_.size() >= 2 ? dim_[1] : 1;
         T stddev = std::sqrt(T(2) / T(fan_in));
         
         std::normal_distribution<T> dist(0.0, stddev);
@@ -93,7 +93,7 @@ public:
     }
     
     Matrix<T>& SetRandLecun() {      
-        size_t fan_in = dim().size() >= 2 ? dim()[1] : 1;
+        size_t fan_in = dim_.size() >= 2 ? dim_[1] : 1;
         T stddev = std::sqrt(T(1) / T(fan_in));
         std::normal_distribution<T> dist(0, stddev);
         
