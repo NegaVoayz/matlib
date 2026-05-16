@@ -468,26 +468,46 @@ public:
     }
 
     Derived& operator+=(const T& c) noexcept {
-        for(auto& elem : span())
-            elem += c;
+        if(is_contiguous()) {
+            for(auto& elem : span())
+                elem += c;
+        } else {
+            for(auto& elem : *this)
+                elem += c;
+        }
         return derived();
     }
     
     Derived& operator-=(const T& c) noexcept {
-        for(auto& elem : span())
-            elem -= c;
+        if(is_contiguous()) {
+            for(auto& elem : span())
+                elem -= c;
+        } else {
+            for(auto& elem : *this)
+                elem -= c;
+        }
         return derived();
     }
 
     Derived& operator*=(const T& c) noexcept {
-        for(auto& elem : span())
-            elem *= c;
+        if(is_contiguous()) {
+            for(auto& elem : span())
+                elem *= c;
+        } else {
+            for(auto& elem : *this)
+                elem *= c;
+        }
         return derived();
     }
 
     Derived& operator/=(const T& c) noexcept {
-        for(auto& elem : span())
-            elem /= c;
+        if(is_contiguous()) {
+            for(auto& elem : span())
+                elem /= c;
+        } else {
+            for(auto& elem : *this)
+                elem /= c;
+        }
         return derived();
     }
 
