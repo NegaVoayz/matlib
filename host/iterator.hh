@@ -34,7 +34,7 @@ public:
             // std::vector is initialized to 0 by default, 
             // but we can be explicit:
             std::fill(coords_.begin(), coords_.end(), 0);
-            std::cout<<"not contiguous!\n";
+            // std::cout<<"not contiguous!\n";
         }
     }
 
