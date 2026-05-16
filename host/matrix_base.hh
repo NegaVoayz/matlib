@@ -17,6 +17,7 @@
 #include "error.hh"
 #include "fwd.hh"
 #include "traits.hh"
+#include "op_functors.hh"
 
 namespace matlib::host {
 

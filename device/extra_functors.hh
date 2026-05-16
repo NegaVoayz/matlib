@@ -1,6 +1,6 @@
 #pragma once
 
-namespace matlib::functors
+namespace matlib::device::functors
 {
 
     struct DSigmoidYOp {
