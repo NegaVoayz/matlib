@@ -16,6 +16,7 @@ auto Map(MatA&& A, MatB&& B, Func f) {
         for(auto& elem : ret.span()) {
             if(it == B.cend()) it.restart();
             elem = f(elem, *it);
+            ++it;
         }
         return ret;
     }
@@ -26,6 +27,7 @@ auto Map(MatA&& A, MatB&& B, Func f) {
         for(auto& elem : ret.span()) {
             if(it == A.cend()) it.restart();
             elem = f(*it, elem);
+            ++it;
         }
         return ret;
     }
@@ -37,6 +39,7 @@ auto Map(MatA&& A, MatB&& B, Func f) {
         auto it = B.cbegin();
         for(auto& elem : ret.span()) {
             elem = f(elem, *it);
+            ++it;
         }
         return ret;
     } else {
@@ -45,6 +48,7 @@ auto Map(MatA&& A, MatB&& B, Func f) {
         auto it = A.cbegin();
         for(auto& elem : ret.span()) {
             elem = f(*it, elem);
+            ++it;
         }
         return ret;
     }
