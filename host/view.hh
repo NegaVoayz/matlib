@@ -51,10 +51,10 @@ public:
 };
 
 template<typename T>
-class MatrixViewConst : public MatrixBase<MatrixViewConst<T>, T> {
+class MatrixView<const T> : public MatrixBase<MatrixView<const T>, const T> {
 public:
-    using value_type = T;
-    using Base = MatrixBase<MatrixViewConst<T>, T>;
+    using value_type = const T;
+    using Base = MatrixBase<MatrixView<const T>, const T>;
 private:
     template<typename Derived, typename U>
     friend class MatrixBase;
@@ -62,21 +62,21 @@ private:
     std::span<const T> data_;
     
     template<typename Derived>
-    MatrixViewConst(const MatrixBase<Derived,T>& origin) : Base(origin), data_(origin.span().begin(), origin.span().end()) {}
+    MatrixView(const MatrixBase<Derived,T>& origin) : Base(origin), data_(origin.span().begin(), origin.span().end()) {}
 
     template<typename Derived>
-    MatrixViewConst(const MatrixBase<Derived,T>& origin, const Shape& dim, const Shape& stride, const std::size_t size, const bool is_contiguous) 
+    MatrixView(const MatrixBase<Derived,T>& origin, const Shape& dim, const Shape& stride, const std::size_t size, const bool is_contiguous) 
         : Base(dim, stride, size, is_contiguous), data_(origin.span().begin(), origin.span().end()) {}
 
     template<typename Derived>
-    MatrixViewConst(const MatrixBase<Derived,T>& origin, Shape&& dim, Shape&& stride, const std::size_t size, const bool is_contiguous) 
+    MatrixView(const MatrixBase<Derived,T>& origin, Shape&& dim, Shape&& stride, const std::size_t size, const bool is_contiguous) 
         : Base(std::move(dim), std::move(stride), size, is_contiguous), data_(origin.span().begin(), origin.span().end()) {}
 
-    MatrixViewConst(const Shape& dim, const Shape& stride, 
+    MatrixView(const Shape& dim, const Shape& stride, 
                const std::size_t size, const bool is_contiguous, std::span<const T> data) 
         : Base(dim, stride, size, is_contiguous), data_(data) {}
 
-    MatrixViewConst(Shape&& dim, Shape&& stride, 
+    MatrixView(Shape&& dim, Shape&& stride, 
                const std::size_t size, const bool is_contiguous, std::span<const T> data) 
         : Base(std::move(dim), std::move(stride), size, is_contiguous), data_(data) {}
 public:

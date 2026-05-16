@@ -5,8 +5,10 @@
 
 namespace matlib::device::internal {
 
-template<typename DerivedA, typename DerivedB, typename T>
-Matrix<T> matmul_generic(const MatrixBase<DerivedA, T>& A, const MatrixBase<DerivedB, T>& B, cublasOperation_t opA, cublasOperation_t opB) {
+template<typename DerivedA, typename DerivedB, typename TA, typename TB>
+requires std::convertible_to<TA, TB>
+Matrix<typename std::remove_const_t<TA>> matmul_generic(const MatrixBase<DerivedA, TA>& A, const MatrixBase<DerivedB, TB>& B, cublasOperation_t opA, cublasOperation_t opB) {
+    using T = std::remove_const_t<TA>;
     if (!A.is_contiguous()) {
         return matmul_generic(Matrix<T>(static_cast<const DerivedA&>(A)), B, opA, opB);
     }

@@ -79,13 +79,23 @@ protected:
         : dim_(std::move(dim)), stride_(std::move(stride)), size_(size), is_contiguous_(is_contiguous || size <= 1) {}
 
     template<typename DerivedOther>
-    MatrixBase(const MatrixBase<DerivedOther,T>& other)
-        : dim_(other.dim()), stride_(other.stride()), size_(other.size()), is_contiguous_(other.is_contiguous_) {}
-        
-    MatrixBase(const MatrixBase<Derived,T>& other)
+    MatrixBase(const MatrixBase<DerivedOther, typename std::remove_const<T>::type>& other)
         : dim_(other.dim()), stride_(other.stride()), size_(other.size()), is_contiguous_(other.is_contiguous_) {}
 
-    MatrixBase(MatrixBase<Derived,T>&& other) noexcept
+    template<typename DerivedOther>
+    MatrixBase(const MatrixBase<DerivedOther,const T>& other)
+        : dim_(other.dim()), stride_(other.stride()), size_(other.size()), is_contiguous_(other.is_contiguous_) {}
+        
+    MatrixBase(const MatrixBase<Derived, typename std::remove_const<T>::type>& other)
+        : dim_(other.dim()), stride_(other.stride()), size_(other.size()), is_contiguous_(other.is_contiguous_) {}
+
+    MatrixBase(const MatrixBase<Derived,const T>& other)
+        : dim_(other.dim()), stride_(other.stride()), size_(other.size()), is_contiguous_(other.is_contiguous_) {}
+
+    MatrixBase(MatrixBase<Derived, typename std::remove_const<T>::type>&& other) noexcept
+        : dim_(std::move(other.dim_)), stride_(std::move(other.stride_)), size_(other.size_), is_contiguous_(other.is_contiguous_) {}
+
+    MatrixBase(MatrixBase<Derived,const T>&& other) noexcept
         : dim_(std::move(other.dim_)), stride_(std::move(other.stride_)), size_(other.size_), is_contiguous_(other.is_contiguous_) {}
 public:
     template<bool IsConst>
@@ -129,7 +139,7 @@ public:
     
     // view factory
     MatrixView<T> view() { return MatrixView<T>(*this); }
-    MatrixViewConst<T> view() const { return MatrixViewConst<T>(*this); }
+    MatrixView<const T> view() const { return MatrixView<const T>(*this); }
 
     MatrixView<T> flatten() {
         check(is_contiguous_, "Cannot flatten a non-contiguous MatrixView. "
@@ -167,7 +177,7 @@ public:
         );
     }
 
-    MatrixViewConst<T> flatten(std::size_t dim_cnt) const& {
+    MatrixView<const T> flatten(std::size_t dim_cnt) const& {
         check(is_contiguous_, "Cannot flatten a non-contiguous MatrixView. "
                               "Use squeeze() or copy to a new Matrix first.");
 
@@ -177,7 +187,7 @@ public:
 
         auto [new_dims, new_strides] = flatten_shape(dim_cnt);
         
-        return MatrixViewConst<T>(
+        return MatrixView<const T>(
             *this,
             std::move(new_dims),
             std::move(new_strides),

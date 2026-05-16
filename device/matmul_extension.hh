@@ -8,18 +8,21 @@
 namespace matlib::device {
 
 template<typename Derived, typename T>
-template<typename DerivedOther>
-Matrix<T> MatrixBase<Derived,T>::operator*(const MatrixBase<DerivedOther, T>& other) const {
+template<typename DerivedOther, typename SomeT>
+requires std::convertible_to<SomeT, T>
+Matrix<typename std::remove_const_t<T>> MatrixBase<Derived,T>::operator*(const MatrixBase<DerivedOther, SomeT>& other) const {
     return internal::matmul_generic(*this, other, CUBLAS_OP_N, CUBLAS_OP_N);
 }
 
-template<typename DerivedA, typename DerivedB, typename T>
-Matrix<T> MatMul_AtB(const MatrixBase<DerivedA, T>& A, const MatrixBase<DerivedB, T>& B) {
+template<typename DerivedA, typename DerivedB, typename TA, typename TB>
+requires std::convertible_to<TA, TB>
+Matrix<typename std::remove_const_t<TA>> MatMul_AtB(const MatrixBase<DerivedA, TA>& A, const MatrixBase<DerivedB, TB>& B) {
     return internal::matmul_generic(A, B, CUBLAS_OP_T, CUBLAS_OP_N);
 }
 
-template<typename DerivedA, typename DerivedB, typename T>
-Matrix<T> MatMul_ABt(const MatrixBase<DerivedA, T>& A, const MatrixBase<DerivedB, T>& B) {
+template<typename DerivedA, typename DerivedB, typename TA, typename TB>
+requires std::convertible_to<TA, TB>
+Matrix<typename std::remove_const_t<TA>> MatMul_ABt(const MatrixBase<DerivedA, TA>& A, const MatrixBase<DerivedB, TB>& B) {
     return internal::matmul_generic(A, B, CUBLAS_OP_N, CUBLAS_OP_T);
 }
 

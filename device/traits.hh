@@ -35,15 +35,15 @@ struct is_matrix_view<MatrixBase<MatrixView<T>,T>> : std::true_type {};
 template<typename T>
 struct is_matrix_view<MatrixView<T>> : std::true_type {};
 
-// 3. check MatrixViewConst
+// 3. check const MatrixView
 template<typename T>
 struct is_matrix_view_const : std::false_type {};
 
 template<typename T>
-struct is_matrix_view_const<MatrixBase<MatrixViewConst<T>,T>> : std::true_type {};
+struct is_matrix_view_const<MatrixBase<MatrixView<const T>,T>> : std::true_type {};
 
 template<typename T>
-struct is_matrix_view_const<MatrixViewConst<T>> : std::true_type {};
+struct is_matrix_view_const<MatrixView<const T>> : std::true_type {};
 
 // Mutable Concept
 template<typename T>
