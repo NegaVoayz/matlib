@@ -43,6 +43,29 @@ public:
     using Base::is_contiguous;
     using Base::begin;
     using Base::end;
+    using Base::operator=;
+
+    template<typename Derived, typename SomeT>
+    requires std::convertible_to<SomeT, T>
+    void copy_from(const MatrixBase<Derived, SomeT>& other) {
+        if(is_contiguous()) {
+            auto dest = span();
+            if(other.is_contiguous()) {
+                auto src = other.span();
+                std::copy(src.begin(),src.end(),dest.begin());
+            } else {
+                std::copy(other.begin(),other.end(),dest.begin());
+            }
+        } else {
+            if(other.is_contiguous()) {
+                auto src = other.span();
+                std::copy(src.begin(),src.end(),begin());
+            } else {
+                std::copy(other.begin(),other.end(),begin());
+            }
+        }
+    }
+
     const MatrixView<T>& operator=(const T& num) {
         if(is_contiguous()) std::fill(data_.begin(), data_.end(), num);
         else std::fill(begin(), end(), num);

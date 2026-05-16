@@ -39,6 +39,21 @@ public:
     T* data() noexcept { return data_.data(); }
     const T* data()  const noexcept { return data_.data();} 
 
+    template<MatrixType MatB>
+    requires std::convertible_to<typename MatB::value_type, T>
+    void copy_from(const MatB& other) {
+        check(is_contiguous(), "copy_from() requires contiguity.");
+
+        if(other.is_contiguous()) {
+            copy_from(Matrix<T>(other));
+            return;
+        }
+        auto src = other.span();
+        cudaMemcpy(data_.data(), src.data(), 
+                data_.size() * sizeof(T), 
+                cudaMemcpyDeviceToDevice);
+    }
+
     using Base::is_contiguous;
     using Base::operator=;
 };
