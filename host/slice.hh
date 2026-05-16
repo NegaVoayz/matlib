@@ -94,7 +94,8 @@ MatrixView<T> MatrixBase<Derived,T>::operator()(Args... args) {
 
     // 3. Create the view pointing to the sub-memory
     auto base_ptr = this->data();
-    std::span<T> sub_span(base_ptr + offset, this->size() - offset);
+    size_t new_size = new_is_contiguous ? total_size : (this->size() - offset);
+    std::span<T> sub_span(base_ptr + offset, new_size);
 
     return MatrixView<T>(
         new_dims, 
