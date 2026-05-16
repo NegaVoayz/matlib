@@ -140,7 +140,7 @@ Matrix<T> group_reduce(const MatrixBase<Derived,T>& input, const size_t flatten_
     if(flatten_cnt == 0) { return input.copy(); }
 
     // contiguous, right?
-    size_t group_size = flatten_cnt == input.dim().size() ? input.size() : input.stride()[flatten_cnt];
+    size_t group_size = input.stride(flatten_cnt);
 
     Shape ans_dim;
     ans_dim.reserve(input.dim().size() - flatten_cnt);

@@ -92,6 +92,11 @@ public:
         if(idx>=dim_.size()) return 1;
         return dim_[idx];
     }
+
+    std::size_t stride(std::size_t idx) const { 
+        if(idx>=stride_.size()) return size_;
+        return stride_[idx];
+    }
     
     std::size_t size() const { return size_; }
 
