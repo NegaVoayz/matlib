@@ -390,17 +390,6 @@ public:
         return derived();
     }
 
-    Derived& operator*=(const T& num) {
-        if(is_contiguous()) {
-            for(auto& elem : span())
-                elem *= num;
-        } else {
-            for(auto& elem : *this)
-                elem *= num;
-        }
-        return derived();
-    }
-
     template<typename Other>
     Matrix<T> hadamard(Other&& other) {
         return Hadamard(derived(), std::forward<Other>(other));
