@@ -61,7 +61,7 @@ public:
     Matrix(const Shape& dim) : Base(dim), data_(size_) {}
 
     template<MatrixType Mat>
-    Matrix(const Mat& other) : Base(other) { 
+    Matrix(const Mat& other) : Base(other.dim()) { 
         if (other.is_contiguous()) {
             data_ = internal::GPUBuffer(other.data(), other.size());
         } else {
@@ -70,9 +70,15 @@ public:
         is_contiguous_ = true; 
     }
 
-    Matrix(const Matrix<T>& other) : Base(other), data_(other.data_) { is_contiguous_ = true; }
+    Matrix(const Matrix<T>& other) : Base(other.dim()), data_(other.data_) { is_contiguous_ = true; }
 
-    Matrix(Matrix<T>&& other) noexcept : Base(std::move(other)), data_(std::move(other.data_)) { is_contiguous_ = true; }
+    Matrix(Matrix<T>&& other) noexcept : Base(std::move(other)), data_(std::move(other.data_)) {}
+
+    void to_contiguous() { 
+        if(is_contiguous_) return;
+        Matrix<T> temp(*this);
+        *this = std::move(temp);
+    }
 
     Matrix<T>& SetRandXavier() {
         // V = 2 / (fan_in + fan_out)

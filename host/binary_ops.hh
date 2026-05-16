@@ -11,6 +11,7 @@ auto Map(MatA&& A, MatB&& B, Func f) {
     >;
     if(A.size() > B.size()) {
         Matrix<T> ret(std::forward<MatA>(A));
+        ret.to_contiguous();
         auto it = B.cbegin();
         for(auto& elem : ret.span()) {
             if(it == B.cend()) it.restart();
@@ -20,6 +21,7 @@ auto Map(MatA&& A, MatB&& B, Func f) {
     }
     if(B.size() > A.size()) {
         Matrix<T> ret(std::forward<MatB>(B));
+        ret.to_contiguous();
         auto it = A.cbegin();
         for(auto& elem : ret.span()) {
             if(it == A.cend()) it.restart();
@@ -31,6 +33,7 @@ auto Map(MatA&& A, MatB&& B, Func f) {
     // no circling for equally sized matrices A&B
     if constexpr (TempMatrix<MatA>) {
         Matrix<T> ret(std::forward<MatA>(A));
+        ret.to_contiguous();
         auto it = B.cbegin();
         for(auto& elem : ret.span()) {
             elem = f(elem, *it);
@@ -38,6 +41,7 @@ auto Map(MatA&& A, MatB&& B, Func f) {
         return ret;
     } else {
         Matrix<T> ret(std::forward<MatB>(B));
+        ret.to_contiguous();
         auto it = A.cbegin();
         for(auto& elem : ret.span()) {
             elem = f(*it, elem);
@@ -60,6 +64,7 @@ template<MatrixType MatB>
 auto operator+(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
+    ret.to_contiguous();
     for(auto& elem : ret.span()) elem = a + elem;
     return ret;
 }
@@ -68,6 +73,7 @@ template<MatrixType MatB>
 auto operator*(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
+    ret.to_contiguous();
     for(auto& elem : ret.span()) elem = a * elem;
     return ret;
 }
@@ -76,6 +82,7 @@ template<MatrixType MatB>
 auto operator/(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
+    ret.to_contiguous();
     for(auto& elem : ret.span()) elem = a / elem;
     return ret;
 }
@@ -84,6 +91,7 @@ template<MatrixType MatB>
 auto operator-(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
+    ret.to_contiguous();
     for(auto& elem : ret.span()) elem = a - elem;
     return ret;
 }

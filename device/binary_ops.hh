@@ -17,6 +17,7 @@ auto Map(MatA&& A, MatB&& B, BinaryOp&& op) {
             return internal::broadcast(std::forward<MatA>(A), std::forward<MatB>(B), std::forward<BinaryOp>(op));
         }
         Matrix<T> ret(std::forward<MatA>(A));
+        ret.to_contiguous();
         internal::broadcast_to(ret, std::forward<MatB>(B), op);
         return ret;
     }
@@ -25,6 +26,7 @@ auto Map(MatA&& A, MatB&& B, BinaryOp&& op) {
             return internal::broadcast(std::forward<MatB>(B), std::forward<MatA>(A), functors::Swapped(std::forward<BinaryOp>(op)));
         }
         Matrix<T> ret(std::forward<MatB>(B));
+        ret.to_contiguous();
         internal::broadcast_to(ret, std::forward<MatB>(B), functors::Swapped(std::forward<BinaryOp>(op)));
         return ret;
     }
@@ -32,12 +34,14 @@ auto Map(MatA&& A, MatB&& B, BinaryOp&& op) {
     // no circling for equally sized matrices A&B
     if constexpr (TempMatrix<MatA>) {
         Matrix<T> ret(std::forward<MatA>(A));
+        ret.to_contiguous();
         internal::project_binary_to(ret, std::forward<MatB>(B), std::forward<BinaryOp>(op));
         return ret;
     }
 
     if constexpr (TempMatrix<MatB>) {
         Matrix<T> ret(std::forward<MatB>(B));
+        ret.to_contiguous();
         internal::project_binary_to(ret, std::forward<MatA>(A), functors::Swapped(std::forward<BinaryOp>(op)));
         return ret;
     }
@@ -59,6 +63,7 @@ template<MatrixType MatB>
 auto operator+(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
+    ret.to_contiguous();
     internal::scalar_op_to(ret, a, functors::Swapped<functors::AddOp>());
     return ret;
 }
@@ -67,6 +72,7 @@ template<MatrixType MatB>
 auto operator-(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
+    ret.to_contiguous();
     internal::scalar_op_to(ret, a, functors::Swapped<functors::SubOp>());
     return ret;
 }
@@ -75,6 +81,7 @@ template<MatrixType MatB>
 auto operator*(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
+    ret.to_contiguous();
     internal::scalar_op_to(ret, a, functors::Swapped<functors::MulOp>());
     return ret;
 }
@@ -83,6 +90,7 @@ template<MatrixType MatB>
 auto operator/(typename std::remove_cvref_t<MatB>::value_type a, MatB&& B) {
     using T = typename std::remove_cvref_t<MatB>::value_type;
     Matrix<T> ret(std::forward<MatB>(B));
+    ret.to_contiguous();
     internal::scalar_op_to(ret, a, functors::Swapped<functors::DivOp>());
     return ret;
 }
