@@ -547,6 +547,22 @@ public:
         return internal::reduce(*this, functors::MinReduceOp());
     }
 
+    Matrix<T> sum(size_t flatten_cnt) const {
+        return internal::group_reduce(*this, flatten_cnt, functors::AddReduceOp());
+    }
+
+    Matrix<T> avg(size_t flatten_cnt) const {
+        return sum(flatten_cnt) / stride(flatten_cnt);
+    }
+
+    Matrix<T> max(size_t flatten_cnt) const {
+        return internal::group_reduce(*this, flatten_cnt, functors::MaxReduceOp());
+    }
+
+    Matrix<T> min(size_t flatten_cnt) const {
+        return internal::group_reduce(*this, flatten_cnt, functors::MinReduceOp());
+    }
+
     const Derived& operator=(const T& num) {
         check(is_contiguous_, "non contiguous =T not implemented");
         internal::set_constant(*this, num);

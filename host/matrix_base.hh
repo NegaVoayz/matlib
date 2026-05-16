@@ -573,6 +573,47 @@ public:
         return m;
     }
 
+    template<typename ReduceOp>
+    Matrix<T> group_reduce(size_t flatten_cnt, const ReduceOp& op) const {
+        if (!is_contiguous_) copy().group_reduce(flatten_cnt, op);
+
+        size_t group_size = stride(flatten_cnt);
+
+        Shape ans_dim;
+        ans_dim.reserve(dim_.size() - flatten_cnt);
+        for(size_t i=flatten_cnt; i<dim_.size(); ++i)
+            ans_dim.push_back(dim_[i]);
+        if(ans_dim.empty()) ans_dim.push_back(1);
+        Matrix<T> result(ans_dim);
+        size_t group_cnt = result.size();
+
+        for(size_t group_id = 0; group_id < group_cnt; ++group_id) {
+            T temp = op.init<T>();
+            size_t offset = group_id * group_size;
+            for(size_t elem_id = 0; elem_id < group_size; ++elem_id) {
+                temp = op(temp, data()[offset + elem_id]);
+            }
+            result.data()[group_id] = temp;
+        }
+        return result;
+    }
+
+    Matrix<T> sum(size_t flatten_cnt) const {
+        return group_reduce(flatten_cnt, functors::AddReduceOp());
+    }
+
+    Matrix<T> avg(size_t flatten_cnt) const {
+        return sum(flatten_cnt) / stride(flatten_cnt);
+    }
+
+    Matrix<T> max(size_t flatten_cnt) const {
+        return group_reduce(flatten_cnt, functors::MaxReduceOp());
+    }
+
+    Matrix<T> min(size_t flatten_cnt) const {
+        return group_reduce(flatten_cnt, functors::MinReduceOp());
+    }
+
     Derived& SetRand() {
         static std::uniform_real_distribution<T> dist(-1.0, 1.0);
         
