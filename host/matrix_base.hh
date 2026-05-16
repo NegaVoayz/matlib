@@ -647,6 +647,9 @@ public:
     // Partial indexing - returns View
     template<typename... Args>
     MatrixView<T> operator()(Args... args);
+    // Partial indexing - returns View
+    template<typename... Args>
+    MatrixView<const T> operator()(Args... args) const;
 
     // Non-const iterators
     Iterator<false> begin() requires Mutable<Derived> { 

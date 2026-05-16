@@ -603,6 +603,9 @@ public:
     // Partial indexing - returns View
     template<typename... Args>
     MatrixView<T> operator()(Args... args);
+    // Partial indexing - returns View
+    template<typename... Args>
+    MatrixView<const T> operator()(Args... args) const;
 
     ::matlib::host::Matrix<T> toHost() const;
 
