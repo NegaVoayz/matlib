@@ -595,7 +595,7 @@ public:
 
     ::matlib::host::Matrix<T> toHost() const;
 
-    void print() const {toHost().print();}
+    void print() const { toHost().print(); }
 };
     
 }
