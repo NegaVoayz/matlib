@@ -93,4 +93,9 @@ namespace matlib::device::functors
         __device__ __forceinline__ T operator()(T x) const { return log(max(x, T(eps))); }
     };
 
+    struct SinOp {
+        template<typename T>
+        __device__ __forceinline__ T operator()(T x) const { return sin(x); }
+    };
+
 } // namespace kernels

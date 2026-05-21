@@ -93,4 +93,9 @@ namespace matlib::host::functors
         inline T operator()(T x) const { return log(max(x, T(eps))); }
     };
 
+    struct SinOp {
+        template<typename T>
+        inline T operator()(T x) const { return sin(x); }
+    };
+
 } // namespace kernels
