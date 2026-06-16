@@ -36,7 +36,7 @@ namespace matlib::device::kernels
 
     // 通用的 reduce 操作：c[i] = sum_{k} binary_op(b[i + stride*k], a[i])
     template<typename T, typename ReduceOp, typename BinaryOp>
-    __global__ void strided_reduce_binary_inplace_kernel(
+    __global__ void strided_binary_reduce_inplace_kernel(
         T* __restrict__ a,
         const T* __restrict__ b,
         size_t small_size,
@@ -50,14 +50,68 @@ namespace matlib::device::kernels
         
         T accum = reduce_op.template init<T>();
         T a_val = a[idx];
+        size_t b_idx = idx;
         
         for (size_t k = 0; k < repeat; ++k) {
-            size_t b_idx = idx + stride * k;
-            T val = binary_op(b[b_idx], a_val);
+            T val = binary_op(a_val, b[b_idx]);
             accum = reduce_op(accum, val);
+            b_idx += stride;
         }
         
         a[idx] = reduce_op.template finalize<T>(accum);
+    }
+
+    template<typename T, typename ReduceOp, typename BinaryOp>
+    __global__ void strided_binary_reduce_kernel(
+        T* __restrict__ c,
+        const T* __restrict__ a,
+        const T* __restrict__ b,
+        size_t small_size,
+        size_t stride,
+        size_t repeat,
+        ReduceOp reduce_op,
+        BinaryOp binary_op
+    ) {
+        size_t idx = blockIdx.x * blockDim.x + threadIdx.x;
+        if (idx >= small_size) return;
+        
+        T accum = reduce_op.template init<T>();
+        T a_val = a[idx];
+        size_t b_idx = idx;
+        
+        for (size_t k = 0; k < repeat; ++k) {
+            T val = binary_op(b[b_idx], a_val);
+            accum = reduce_op(accum, val);
+            b_idx += stride;
+        }
+        
+        c[idx] = reduce_op.template finalize<T>(accum);
+    }
+
+    // 通用的 reduce 操作：c[i] = sum_{k} binary_op(b[i + stride*k], a[i])
+    template<typename T, typename ReduceOp, typename BinaryOp>
+    __global__ void strided_reduce_binary_inplace_kernel(
+        T* __restrict__ a,
+        const T* __restrict__ b,
+        size_t small_size,
+        size_t stride,
+        size_t repeat,
+        ReduceOp reduce_op,
+        BinaryOp binary_op
+    ) {
+        size_t idx = blockIdx.x * blockDim.x + threadIdx.x;
+        if (idx >= small_size) return;
+        
+        T accum = reduce_op.template init<T>();
+        size_t b_idx = idx;
+        
+        for (size_t k = 0; k < repeat; ++k) {
+            accum = reduce_op(accum, b[b_idx]);
+            b_idx += stride;
+        }
+        accum = reduce_op.template finalize<T>(accum);
+        
+        a[idx] = binary_op(a[idx], accum);
     }
 
     template<typename T, typename ReduceOp, typename BinaryOp>
@@ -75,15 +129,15 @@ namespace matlib::device::kernels
         if (idx >= small_size) return;
         
         T accum = reduce_op.template init<T>();
-        T a_val = a[idx];
+        size_t b_idx = idx;
         
         for (size_t k = 0; k < repeat; ++k) {
-            size_t b_idx = idx + stride * k;
-            T val = binary_op(b[b_idx], a_val);
-            accum = reduce_op(accum, val);
+            accum = reduce_op(accum, b[b_idx]);
+            b_idx += stride;
         }
+        accum = reduce_op.template finalize<T>(accum);
         
-        c[idx] = reduce_op.template finalize<T>(accum);
+        c[idx] = binary_op(a[idx], accum);
     }
 
     template<typename T, typename MapOp>

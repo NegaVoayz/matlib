@@ -426,7 +426,7 @@ public:
     Derived& operator+=(const MatrixBase<DerivedOther,T>& other) noexcept {
         check(is_contiguous_ && other.is_contiguous(), "non contiguous += not implemented");
         if(other.size() > size_) {
-            internal::reduce_to(derived(), other.derived(), functors::AddReduceOp(), functors::AddOp());
+            internal::binary_reduce_to(derived(), other.derived(), functors::AddReduceOp(), functors::AddOp());
         } else {
             internal::broadcast_to(derived(), other.derived(), functors::AddOp());
         }
@@ -437,7 +437,7 @@ public:
     Derived& operator-=(const MatrixBase<DerivedOther,T>& other) noexcept {
         check(is_contiguous_ && other.is_contiguous(), "non contiguous -= not implemented");
         if(other.size() > size_) {
-            internal::reduce_to(derived(), other.derived(), functors::AddReduceOp(), functors::SubOp());
+            internal::binary_reduce_to(derived(), other.derived(), functors::AddReduceOp(), functors::SubOp());
         } else {
             internal::broadcast_to(derived(), other.derived(), functors::SubOp());
         }
@@ -453,7 +453,7 @@ public:
     Derived& hadamard_(const MatrixBase<DerivedOther,T>& other) noexcept {
         check(is_contiguous_, "non contiguous inplace hadamard not implemented");
         if(other.size() > size_) {
-            internal::reduce_to(derived(), other.derived(), functors::AddReduceOp(), functors::MulOp());
+            internal::binary_reduce_to(derived(), other.derived(), functors::AddReduceOp(), functors::MulOp());
         } else {
             internal::broadcast_to(derived(), other.derived(), functors::MulOp());
         }
@@ -468,6 +468,45 @@ public:
 
     template<MatrixType MatA, MatrixType MatB>
     friend auto Hadamard(MatA&& A, MatB&& B);
+
+    template<typename DerivedOther, typename ReduceOp = functors::AddReduceOp, typename BinaryOp = functors::AddOp>
+    Matrix<T> accumulate(
+        const MatrixBase<DerivedOther,T>& other, 
+        const ReduceOp& reduce_op = ReduceOp(), 
+        const BinaryOp& binary_op = BinaryOp()) const& {
+        if (!other.is_contiguous())
+            return accumulate(Matrix<T>(other.derived()), reduce_op, binary_op);
+        if (is_contiguous_) {
+            return internal::reduce_binary(derived(), other.derived(), reduce_op, binary_op);
+        }
+        Matrix<T> result(derived());
+        internal::reduce_binary_to(result, other.derived(), reduce_op, binary_op);
+        return result;
+    }
+
+    template<typename DerivedOther, typename ReduceOp = functors::AddReduceOp, typename BinaryOp = functors::AddOp>
+    Matrix<T> accumulate(
+        const MatrixBase<DerivedOther,T>& other, 
+        const ReduceOp& reduce_op = ReduceOp(), 
+        const BinaryOp& binary_op = BinaryOp()) && {
+        if (!other.is_contiguous())
+            return accumulate(Matrix<T>(other.derived()), reduce_op, binary_op);
+        Matrix<T> result(std::move(derived()));
+        internal::reduce_binary_to(result, other.derived(), reduce_op, binary_op);
+        return result;
+    }
+
+    template<typename DerivedOther, typename ReduceOp = functors::AddReduceOp, typename BinaryOp = functors::AddOp>
+    Derived accumulate_(
+        const MatrixBase<DerivedOther,T>& other, 
+        const ReduceOp& reduce_op = ReduceOp(), 
+        const BinaryOp& binary_op = BinaryOp()) {
+        check(is_contiguous_, "inplace accumulate requires contiguity");
+        if (!other.is_contiguous())
+            return accumulate_(Matrix<T>(other.derived()), reduce_op, binary_op);
+        internal::reduce_binary_to(derived(), other.derived(), reduce_op, binary_op);
+        return derived();
+    }
 
     template<typename Op>
     Matrix<T> scalarOperator(const T& c, const Op& op) const& {
